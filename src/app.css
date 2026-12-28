@@ -62,6 +62,9 @@ a {
 	margin: 0 auto;
 	padding: 1.5rem max(1rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
+.seite.breit {
+	width: min(100%, 76rem);
+}
 .seite.schmal {
 	width: min(100%, 27rem);
 }
@@ -133,6 +136,20 @@ button.haupt,
 	color: var(--mitternacht);
 	background: var(--gold);
 	border-color: var(--gold);
+}
+
+button:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.nur-vorlesen {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 .fehler {

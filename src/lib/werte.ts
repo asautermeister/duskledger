@@ -14,6 +14,13 @@ export const mitVorzeichen = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
 /** Kritischer Treffer: nur die Würfel doppelt, „1W8+3“ → „2W8+3“ */
 export const kritisch = (schaden: string) => schaden.replace(/(\d*)W(\d+)/g, (_, n: string, w: string) => `${2 * Number(n || 1)}W${w}`);
 
+/** Was bei einer kurzen Rast zu würfeln ist: KON-Modifikator je Würfel dazu, „2W10+1W8+6“. Leer ohne Würfel. */
+export function trefferwuerfelWurf(c: Charakter, anzahl: Record<string, number>): string {
+	const gewaehlt = c.klassen.flatMap((k) => (anzahl[k.klasse] ? [{ n: anzahl[k.klasse], w: k.trefferwuerfel ?? 8 }] : []));
+	const kon = modifikator(c.attribute.KON) * gewaehlt.reduce((summe, g) => summe + g.n, 0);
+	return gewaehlt.map((g) => `${g.n}W${g.w}`).join('+') + (kon ? mitVorzeichen(kon) : '');
+}
+
 export function berechne(c: Charakter) {
 	const stufe = gesamtstufe(c);
 	const bonus = uebungsbonus(stufe);

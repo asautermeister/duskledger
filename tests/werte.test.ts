@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { berechne, kritisch, mitVorzeichen, modifikator, uebungsbonus } from '#lib/werte.ts';
+import { berechne, kritisch, mitVorzeichen, modifikator, trefferwuerfelWurf, uebungsbonus } from '#lib/werte.ts';
 import { lade } from './hilfe.ts';
 
 test('Modifikator rundet immer ab', () => {
@@ -73,3 +73,12 @@ test('Kritischer Treffer verdoppelt nur Würfel', () => {
 });
 
 test('Vorzeichen', () => assert.deepEqual([3, 0, -1].map(mitVorzeichen), ['+3', '+0', '−1']));
+
+test('Kurze Rast: KON-Modifikator zählt je Trefferwürfel', () => {
+	const borin = lade('beispiele/borin.json');
+	assert.equal(trefferwuerfelWurf(borin, { Kämpfer: 2, Hexenmeister: 1 }), '2W10+1W8+6');
+	assert.equal(trefferwuerfelWurf(borin, { Kämpfer: 1 }), '1W10+2');
+	assert.equal(trefferwuerfelWurf(borin, {}), '');
+	assert.equal(trefferwuerfelWurf({ ...borin, attribute: { ...borin.attribute, KON: 8 } }, { Kämpfer: 2 }), '2W10−2');
+	assert.equal(trefferwuerfelWurf({ ...borin, attribute: { ...borin.attribute, KON: 10 } }, { Kämpfer: 2 }), '2W10');
+});
