@@ -1,5 +1,6 @@
-import { redirect } from '@sveltejs/kit';
+import { json, redirect } from '@sveltejs/kit';
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
+import { KONTO_KOPF } from '#lib/schnittstelle.ts';
 import { brauchtEinrichtung, einrichtungsCode } from '#lib/server/einrichtung.ts';
 import { erstelleReset } from '#lib/server/einladungen.ts';
 import { geheimnis } from '#lib/server/geheimnis.ts';
@@ -24,13 +25,31 @@ export const init: ServerInit = () => {
 /** Alles andere braucht eine Anmeldung. Dateien aus static/ und _app/ kommen hier gar nicht erst an. */
 const OFFEN = ['/login', '/einrichtung', '/einladung/[token]'];
 
+const KOPFZEILEN = {
+	'X-Robots-Tag': 'noindex, nofollow',
+	'X-Content-Type-Options': 'nosniff',
+	// same-origin: fremde Seiten sehen keine Einladungslinks. Nicht „no-referrer“,
+	// dann schickt der Browser beim Absenden Origin: null und der CSRF-Schutz lehnt ab.
+	'Referrer-Policy': 'same-origin',
+	'X-Frame-Options': 'DENY',
+	// Antworten enthalten Persönliches und gehören in keinen Zwischenspeicher
+	'Cache-Control': 'private, no-store'
+};
+
 export const handle: Handle = async ({ event, resolve }) => {
 	const route = event.route.id;
 	const konto = leseSitzung(event.cookies);
 	event.locals.nutzer = konto && { id: konto.id, name: konto.name, rolle: konto.rolle };
 
-	// Ohne Route gibt es nur die Fehlerseite
-	if (route) {
+	// Die Schnittstelle leitet nie um: Das Gerät soll „abgemeldet“ erkennen und weiter offline arbeiten.
+	// Es nennt immer das Konto, dem seine Daten gehören. Meldet sich im selben Browser jemand anderes an, landen sie
+	// sonst im falschen Konto.
+	if (route?.startsWith('/api/')) {
+		if (!event.locals.nutzer || event.request.headers.get(KONTO_KOPF) !== String(event.locals.nutzer.id)) {
+			return json({ fehler: ['Nicht angemeldet.'] }, { status: 401, headers: KOPFZEILEN });
+		}
+	} else if (route) {
+		// Ohne Route gibt es nur die Fehlerseite
 		if (brauchtEinrichtung()) {
 			if (route !== '/einrichtung') redirect(303, '/einrichtung');
 		} else if (!event.locals.nutzer && !OFFEN.includes(route)) {
@@ -42,13 +61,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	const response = await resolve(event);
-	response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-	response.headers.set('X-Content-Type-Options', 'nosniff');
-	// same-origin: fremde Seiten sehen keine Einladungslinks. Nicht „no-referrer“,
-	// dann schickt der Browser beim Absenden Origin: null und der CSRF-Schutz lehnt ab.
-	response.headers.set('Referrer-Policy', 'same-origin');
-	response.headers.set('X-Frame-Options', 'DENY');
-	// Seiten zeigen Persönliches und gehören in keinen Zwischenspeicher
-	if (route) response.headers.set('Cache-Control', 'private, no-store');
+	for (const [name, wert] of Object.entries(KOPFZEILEN)) response.headers.set(name, wert);
 	return response;
 };

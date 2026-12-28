@@ -77,7 +77,7 @@ Als Web-App auf dem Home-Bildschirm (Manifest, Service Worker).
 - `persons` – Name, Rolle (`admin`, `gm`, `spieler`), Passwort-Hash (scrypt), gesperrt, Sitzungsversion, später `oidc_sub`
 - `invites` – Hash, Art (`gm`, `reset`, später `runde`), Person, Ersteller, Ablauf, benutzt, widerrufen, später Runde
 - `runden` – Name, `gm_id`; `runde_mitglieder` – Runde, Person
-- `charaktere` – UUID, Besitzer, Runde (oder leer), Dokument als JSON (leer = gelöscht), `rev`, geändert am
+- `charaktere` – UUID, Besitzer, Runde (oder leer), Dokument als JSON (leer = gelöscht), `rev`
 - `settings`
 
 Der Charakter ist **ein JSON-Dokument** im Format `charakter-v1`, samt Spielstand und Notizen.
@@ -94,11 +94,26 @@ Der Charakter ist **ein JSON-Dokument** im Format `charakter-v1`, samt Spielstan
   - Bearbeiten geht vor Löschen, bei Notizen wie beim ganzen Charakter. Freigabe für den GM: im Zweifel privat.
   - Jede Notiz bekommt beim Anlegen und Importieren eine Kennung.
   - Gelöschte Charaktere bleiben auf dem Server als leerer Eintrag mit `rev`, damit andere Geräte davon erfahren.
+  - `rev` ist ein Zeitstempel und wächst immer. Ist sie auf dem Server kleiner als auf dem Gerät, wurde ein Backup
+    eingespielt, dann gilt der Stand des Geräts.
   - Vor dem Senden merkt sich das Gerät, was unterwegs ist. So schadet eine verlorene Antwort nicht.
 - Service Worker speichert nur App-Dateien und die leere Seitenhülle, nie persönliche Antworten des Servers.
 - Bogen-Seiten ohne Server-Rendering, damit sie offline öffnen. Verwaltung und Runden brauchen Verbindung.
 - Abmelden löscht lokale Daten, vorher warnen, falls etwas nicht übertragen ist.
 - Status sichtbar anzeigen: gespeichert, offline, abgemeldet.
+
+### Schnittstelle
+Nur für die eigenen Charaktere, jede Anfrage nennt im Kopf `Duskledger-Konto` das Konto, dem die Daten auf dem Gerät
+gehören. Passt es nicht zur Anmeldung, kommt 401 und das Gerät arbeitet offline weiter.
+
+| Anfrage | Antwort |
+|---|---|
+| `GET /api/charaktere` | Liste aus `id` und `rev`, auch gelöschte |
+| `GET /api/charaktere/<id>` | `dokument` (null = gelöscht) und `rev`; 404, wenn unbekannt oder fremd |
+| `PUT /api/charaktere/<id>` mit `rev` und `dokument` | 200 mit neuer `rev`; 409 mit dem Stand des Servers; 400 mit `fehler`; 413 über 2 MB |
+
+Neu anlegen heißt `rev` 0, löschen heißt `dokument` null. Der Server braucht `BODY_SIZE_LIMIT=2M`, sonst lehnt er
+schon ab 512 KB ab.
 
 ### Import und Export
 - Einfügen oder Datei laden, prüfen, verständliche deutsche Fehlermeldung mit Feldname

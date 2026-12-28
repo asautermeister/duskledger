@@ -179,11 +179,16 @@ export type Empfang = {
 	wiederhergestellt: boolean;
 };
 
-/** Neuerer Stand vom Server, beim Abholen oder als Antwort 409 */
+/**
+ * Stand vom Server, beim Abholen oder als Antwort 409. Anfragen zu einem Charakter dürfen sich nicht überholen,
+ * das Gerät schickt sie nacheinander.
+ */
 export function empfange(e: Eintrag, vomServer: ServerStand): Empfang {
 	const { dokument: server, rev } = vomServer;
 	const ohne = (eintrag: Eintrag): Empfang => ({ eintrag, konflikte: [], wiederhergestellt: false });
-	if (rev <= e.rev) return ohne(e);
+	if (rev === e.rev) return ohne(e);
+	// Der Server kennt weniger als dieses Gerät: Dort wurde ein Backup eingespielt. Dann gilt der Stand von hier.
+	if (rev < e.rev) return ohne({ dokument: e.dokument, basis: server, rev });
 	// Das ist unser eigener Stand, nur die Antwort darauf kam nie an
 	if (e.unterwegs !== undefined && gleich(e.unterwegs, server)) return ohne(bestaetige(e, rev));
 

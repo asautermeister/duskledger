@@ -194,6 +194,21 @@ test('veraltete Antworten ändern nichts', () => {
 	assert.equal(A.bestaetige(A.schickeAb(a), a.rev).rev, a.rev);
 });
 
+test('nach eingespieltem Backup gilt der Stand des Geräts', () => {
+	const neuer = mit({ rk: 25 });
+	const e = { dokument: neuer, basis: neuer, rev: 9 };
+	for (const alt of [{ dokument: borin, rev: 5 }, { dokument: null, rev: 0 }]) {
+		const { eintrag, konflikte } = A.empfange(e, alt);
+		assert.deepEqual(eintrag, { dokument: neuer, basis: alt.dokument, rev: alt.rev });
+		assert.ok(A.istOffen(eintrag));
+		assert.deepEqual(konflikte, []);
+	}
+	// Auch Gelöschtes bleibt gelöscht
+	const weg = A.empfange({ dokument: null, basis: null, rev: 9 }, { dokument: borin, rev: 5 }).eintrag;
+	assert.equal(weg.dokument, null);
+	assert.ok(A.istOffen(weg));
+});
+
 test('Charakter löschen: anderes Gerät ohne Änderungen löscht mit', () => {
 	const { s, a, b } = zweiGeraete();
 	gleicheAb(aendere(a, null), s);
