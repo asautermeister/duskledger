@@ -74,7 +74,7 @@ Als Web-App auf dem Home-Bildschirm (Manifest, Service Worker).
 - `persons` – Name, Rolle (`admin`, `gm`, `spieler`), Passwort-Hash (scrypt), `oidc_sub`, gesperrt, Sitzungsversion
 - `invites` – Hash, Art (`gm`, `runde`, `reset`), Runde, Person, Ersteller, Ablauf, benutzt, widerrufen
 - `runden` – Name, `gm_id`; `runde_mitglieder` – Runde, Person
-- `charaktere` – UUID, Besitzer, Runde (oder leer), Dokument als JSON, `rev`, geändert am
+- `charaktere` – UUID, Besitzer, Runde (oder leer), Dokument als JSON (leer = gelöscht), `rev`, geändert am
 - `settings`
 
 Der Charakter ist **ein JSON-Dokument** im Format `charakter-v1`, samt Spielstand und Notizen.
@@ -85,6 +85,13 @@ Der Charakter ist **ein JSON-Dokument** im Format `charakter-v1`, samt Spielstan
 - Speichern schickt Dokument plus bekannte `rev`. Passt sie nicht, antwortet der Server mit 409 und seinem Stand;
   der Browser führt Basis, lokalen und Server-Stand feldweise zusammen (Notizen nach `id`) und sendet erneut.
   Bei echtem Konflikt im selben Feld gewinnt die lokale Eingabe.
+  Umgesetzt in `src/lib/abgleich.ts`:
+  - Zauberplätze zählen je Grad, Listen je Eintrag (nach Name), Todeswürfe und Klassen als Ganzes.
+  - TP werden nicht verrechnet: Ändern zwei Geräte sie offline, gilt das zuletzt abgeglichene.
+  - Bearbeiten geht vor Löschen, bei Notizen wie beim ganzen Charakter. Freigabe für den GM: im Zweifel privat.
+  - Jede Notiz bekommt beim Anlegen und Importieren eine Kennung.
+  - Gelöschte Charaktere bleiben auf dem Server als leerer Eintrag mit `rev`, damit andere Geräte davon erfahren.
+  - Vor dem Senden merkt sich das Gerät, was unterwegs ist. So schadet eine verlorene Antwort nicht.
 - Service Worker speichert nur App-Dateien und die leere Seitenhülle, nie persönliche Antworten des Servers.
 - Bogen-Seiten ohne Server-Rendering, damit sie offline öffnen. Verwaltung und Runden brauchen Verbindung.
 - Abmelden löscht lokale Daten, vorher warnen, falls etwas nicht übertragen ist.
