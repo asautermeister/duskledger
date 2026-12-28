@@ -1,0 +1,47 @@
+{
+  "format": "charakter-v1",
+  "name": "Mira Tannhauch",
+  "volk": "Waldelfe",
+  "klassen": [
+    {
+      "klasse": "Waldläuferin",
+      "stufe": 3,
+      "trefferwuerfel": 10
+    }
+  ],
+  "attribute": {
+    "STR": 12,
+    "GES": 17,
+    "KON": 13,
+    "INT": 10,
+    "WEI": 15,
+    "CHA": 8
+  },
+  "rettungswuerfe": [
+    "STR",
+    "GES"
+  ],
+  "fertigkeiten": {
+    "Wahrnehmung": "geuebt",
+    "Heimlichkeit": "geuebt",
+    "Überlebenskunst": "geuebt"
+  },
+  "rk": 15,
+  "tp": 28,
+  "angriffe": [
+    {
+      "name": "Langbogen",
+      "bonus": 5,
+      "schaden": "1W8+3",
+      "art": "Stich",
+      "reichweite": "45/180 m"
+    }
+  ],
+  "zauber": {
+    "attribut": "WEI",
+    "plaetze": [
+      3
+    ],
+    "liste": []
+  }
+}

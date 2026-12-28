@@ -1,0 +1,12 @@
+node_modules/
+.svelte-kit/
+build/
+data/
+backups/
+.env
+compose.override.yaml
+# Eigene Charaktere, Serverdaten, Buchinhalte: nie ins Repo
+privat/
+# Entwurf zeigt Kampagnennotizen und Portraet
+entwurf/
+START.md

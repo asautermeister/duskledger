@@ -1,0 +1,102 @@
+# Konzept
+
+## Ziel
+Den Charakter am Tisch führen: schnell TP, Zauberplätze und Ressourcen abhaken, nachschlagen, was zu würfeln
+ist, und mitschreiben. Muss auch funktionieren, wenn das WLAN ausfällt.
+
+## Rollen
+| Rolle | Darf |
+|---|---|
+| Server-Admin (erstes Konto) | GMs einladen oder ernennen, Konten sperren, Reset-Links, Backup, Einstellungen |
+| GM | Runden anlegen, Spieler per Link einladen und entfernen, Charaktere der Runde **lesen** |
+| Spieler | eigene Charaktere anlegen, importieren, exportieren, einer Runde zuordnen |
+
+- GM und Spieler gelten **pro Runde**. Am Konto hängt nur, ob jemand Runden anlegen darf. Ein Konto kann
+  Admin sein, in einer Runde spielen und eine andere leiten.
+- Einladungslink gehört zur Runde: einmalig, 7 Tage, widerrufbar, in der Datenbank nur als Hash. Ohne Konto
+  legt man eins an, mit Konto tritt man nur bei.
+- Der Charakter gehört dem Spieler. Verlässt er die Runde, sieht der GM ihn nicht mehr.
+- Passwörter setzt nur der Admin zurück (Link, 2 Tage), sonst könnten GMs Konten übernehmen.
+- Der Admin sieht fremde Charaktere in der App nicht. Über Datenbank und Backup wäre es technisch möglich;
+  die App soll das offen sagen.
+- Mitspieler sehen voneinander nur Name, Volk und Klasse.
+
+**Was der GM sieht:** Werte, TP, Zauber, Merkmale, Ausrüstung. Notizen und Hintergrundgeschichte nur, wenn der
+Spieler sie freigibt (`fuerGm`). Der Server filtert das, nicht der Browser.
+
+Ersteinrichtung: Einmal-Code im Container-Log, damit sich kein Fremder zuerst als Admin anlegt.
+Anmeldung mit Name und Passwort, zusätzlich optional Pocket ID (OIDC, Verknüpfen im Profil).
+
+## Oberfläche
+Dunkel, siehe `entwurf/`. Schriften Alegreya (Überschriften) und Alegreya Sans. Tippflächen mindestens 44 px.
+Farben: Grund `#12131f`, Kopf `#1a1c2e`, Fläche `#262941`, Text `#e6e9f7`, gedämpft `#a9afca`,
+Akzent `#b9c4f5`, Schaden `#8a3f2c`, Heilung `#38518f`, Warnung `#f0a07c`.
+
+- **Kopf:** Porträt, Name, Klasse; RK, Initiative, Zauber-SG, passive Wahrnehmung; Knopf „Laden und sichern“
+- **Kampf:** TP mit Zahleneingabe + Schaden/Heilung, bei 0 TP Todesrettung (Erfolg/Fehlschlag), Ressourcen,
+  Zauberplätze, Trefferwürfel, Angriffe (aufklappen: Würfel, Schaden, Schaden bei 20, Zusatz erst nach dem
+  Treffer), kurze und lange Rast. Verbrauchtes muss man auch zurücknehmen können (fehlt im Entwurf).
+- **Zauber:** nach Grad, „Wirken“ zieht Platz oder Ressource ab und setzt Konzentration; höheren Platz wählbar
+- **Werte:** Attribute, Rettungswürfe, alle Fertigkeiten
+- **Notizen:** Datum, Text, Freigabe für den GM
+- **Mehr** (fehlt im Entwurf): Merkmale, Ausrüstung, Münzen, Geschichte, Persönlichkeit; Bearbeiten-Maske
+- **iPad quer:** links der Bogen, rechts dauerhaft die Notizen
+- **GM:** Übersicht der Runde mit TP und Konzentration, Bogen nur lesend
+
+### Handschrift
+- Text: iPadOS „Kritzeln“ wandelt Handschrift in jedem normalen Textfeld um, Deutsch seit 14.5. Dafür normale,
+  ausreichend große `<textarea>` verwenden. Vom Nutzer noch nicht mit eigenen Namen getestet.
+- Stiftseiten (Version 2): Pointer Events, als Striche speichern, Druckstärke, Handballen ignorieren
+- Nachträgliche Erkennung gespeicherter Seiten: bewusst nicht geplant
+
+## Technik
+SvelteKit (Svelte 5), TypeScript, Node, SQLite über better-sqlite3, Zod, adapter-node, ein Container.
+Als Web-App auf dem Home-Bildschirm (Manifest, Service Worker).
+
+### Datenmodell (Vorschlag)
+- `persons` – Name, Rolle (`admin`, `gm`, `spieler`), Passwort-Hash (scrypt), `oidc_sub`, gesperrt, Sitzungsversion
+- `invites` – Hash, Art (`gm`, `runde`, `reset`), Runde, Person, Ersteller, Ablauf, benutzt, widerrufen
+- `runden` – Name, `gm_id`; `runde_mitglieder` – Runde, Person
+- `charaktere` – UUID, Besitzer, Runde (oder leer), Dokument als JSON, `rev`, geändert am
+- `settings`
+
+Der Charakter ist **ein JSON-Dokument** im Format `charakter-v1`, samt Spielstand und Notizen.
+
+### Offline und Abgleich (der anspruchsvollste Teil, von Anfang an einplanen)
+- Der Browser hält die eigenen Charaktere in IndexedDB, getrennt nach Konto. Bedienung wirkt sofort lokal.
+- UUID entsteht im Browser, damit auch Anlegen und Import offline gehen.
+- Speichern schickt Dokument plus bekannte `rev`. Passt sie nicht, antwortet der Server mit 409 und seinem Stand;
+  der Browser führt Basis, lokalen und Server-Stand feldweise zusammen (Notizen nach `id`) und sendet erneut.
+  Bei echtem Konflikt im selben Feld gewinnt die lokale Eingabe.
+- Service Worker speichert nur App-Dateien und die leere Seitenhülle, nie persönliche Antworten des Servers.
+- Bogen-Seiten ohne Server-Rendering, damit sie offline öffnen. Verwaltung und Runden brauchen Verbindung.
+- Abmelden löscht lokale Daten, vorher warnen, falls etwas nicht übertragen ist.
+- Status sichtbar anzeigen: gespeichert, offline, abgemeldet.
+
+### Import und Export
+- Einfügen oder Datei laden, prüfen, verständliche deutsche Fehlermeldung mit Feldname
+- Als neuen Charakter anlegen **oder vorhandenen aktualisieren** (Stufenaufstieg im Chat): dabei Porträt,
+  Notizen und Spielstand behalten, wenn der Import sie nicht enthält
+- Export als Datei und in die Zwischenablage
+
+### Sicherheit
+Rechte immer auf dem Server prüfen, Limit für Fehlversuche, Cookies `HttpOnly`/`SameSite=Lax`, strenge CSP,
+`Referrer-Policy` wegen der Einladungslinks. Tests für fremde Charaktere, private Notizen, benutzte und
+abgelaufene Einladungen.
+
+## Hosting
+Wie Rezeptkiste: GitHub baut das Image nach ghcr.io, `docker compose` auf dem Heimserver, Caddy davor, Daten im
+eigenen Volume, nächtliches Backup der SQLite-Datei mit 30 Tagen Aufbewahrung. Container ohne root und mit
+schreibgeschütztem Dateisystem. Der Image-Workflow der Rezeptkiste läuft nur in öffentlichen Repos.
+
+## Etappen
+1. **Version 1:** Konten, Rollen, Runden, Bogen mit Bearbeiten, Import/Export, Textnotizen mit Freigabe,
+   Offline-Betrieb, Backup, Docker
+2. **Version 2:** Stiftseiten, Regel-Nachschlagewerk aus dem SRD
+3. **Später:** Hilfe beim Stufenaufstieg, optional Würfeln, Farbthemes (Idee: schillerndes „Opal“)
+
+## Offen
+- Repo öffentlich oder privat (Image-Workflow, siehe Hosting)
+- Subdomain (Vorschlag in `privat/server.md`)
+- Spielen alle in der Runde nach den Regeln von 2014?
+- Braucht ihr weitere Klassen-Sonderfälle? Hexenmeister-Paktplätze sind im Format vorgesehen

@@ -1,0 +1,32 @@
+# Regeln und Kontrollwerte (D&D 5e, 2014)
+
+- Modifikator: `floor((Wert − 10) / 2)`; Übungsbonus: `2 + floor((Gesamtstufe − 1) / 4)`
+- Fertigkeit: Modifikator + Übungsbonus (`geuebt`) oder doppelt (`expertise`)
+- `alleskoenner`: sonst halber Übungsbonus, abgerundet, auf ungeübte Attributswürfe, auch auf Initiative
+- Passive Wahrnehmung: 10 + Wahrnehmung; Zauber-SG: 8 + Übungsbonus + Modifikator; Zauberangriff ohne die 8
+- Kritischer Treffer: nur die Schadenswürfel doppelt, auch beim Zusatzschaden
+- Schaden zieht zuerst temporäre TP ab. Bei 0 TP endet Konzentration
+- Konzentration bei Schaden: KON-Rettungswurf gegen SG 10 oder halben Schaden, der höhere Wert → nur Hinweis zeigen
+- Schaden bei 0 TP: 1 Fehlschlag (kritisch 2). Heilung setzt Todeswürfe zurück
+- Kurze Rast: Ressourcen `kurz` und Paktplätze; Trefferwürfel trägt der Spieler selbst ein
+- Lange Rast: TP, Zauberplätze, Ressourcen `kurz` und `lang`, halbe Trefferwürfel (abgerundet, mindestens 1)
+
+## Kontrollwerte
+| | Mira (`beispiele/mira.json`) |
+|---|---|
+| Übungsbonus | +2 |
+| Initiative | +3 |
+| Passive Wahrnehmung | 14 |
+| Zauber-SG / Angriff | 12 / +4 |
+| Rettungswürfe STR GES KON INT WEI CHA | 3 5 1 0 2 −1 |
+| Wahrnehmung | +4 |
+| Heimlichkeit | +5 |
+
+Kontrollwerte echter Charaktere gehören nach `privat/`, nicht hierher.
+
+## Quellen für das Nachschlagewerk (Version 2)
+- SRD 5.1 deutsch, CC-BY-4.0: https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_DE.pdf
+  (Namensnennung in der App nötig)
+- Strukturierte Daten, 2014, keine deutsche Fassung: https://github.com/5e-bits/5e-database
+- **Nicht im SRD:** Zauber, Völker, Unterklassen und Hintergründe aus anderen Büchern.
+  Solche Texte nur kurz in eigenen Worten und nur in der eigenen Datenbank, nie im Repo.

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Charakter v1",
+  "type": "object",
+  "required": ["format", "name", "volk", "klassen", "attribute", "tp"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "charakter-v1" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "volk": { "type": "string", "maxLength": 80 },
+    "klassen": {
+      "type": "array", "minItems": 1, "maxItems": 12,
+      "items": {
+        "type": "object", "required": ["klasse", "stufe"], "additionalProperties": false,
+        "properties": {
+          "klasse": { "type": "string" },
+          "unterklasse": { "type": "string" },
+          "stufe": { "type": "integer", "minimum": 1, "maximum": 20 },
+          "trefferwuerfel": { "enum": [6, 8, 10, 12], "default": 8 }
+        }
+      }
+    },
+    "hintergrund": { "type": "string" },
+    "gesinnung": { "type": "string" },
+    "gottheit": { "type": "string" },
+    "attribute": {
+      "type": "object", "required": ["STR", "GES", "KON", "INT", "WEI", "CHA"], "additionalProperties": false,
+      "patternProperties": { "^(STR|GES|KON|INT|WEI|CHA)$": { "type": "integer", "minimum": 1, "maximum": 30 } }
+    },
+    "rettungswuerfe": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/attribut" } },
+    "fertigkeiten": {
+      "type": "object",
+      "propertyNames": { "enum": ["Akrobatik", "Arkane Kunde", "Athletik", "Auftreten", "Einschüchtern", "Ermittlungen", "Fingerfertigkeit", "Geschichte", "Heilkunde", "Heimlichkeit", "Motiv erkennen", "Mit Tieren umgehen", "Naturkunde", "Religion", "Täuschen", "Überlebenskunst", "Überzeugen", "Wahrnehmung"] },
+      "additionalProperties": { "enum": ["geuebt", "expertise"] }
+    },
+    "alleskoenner": { "type": "boolean", "default": false },
+    "rk": { "type": "integer" },
+    "initiativeBonus": { "type": "integer", "default": 0 },
+    "bewegung": { "type": "string" },
+    "tp": { "oneOf": [
+      { "type": "integer", "minimum": 1 },
+      { "type": "object", "required": ["max"], "additionalProperties": false, "properties": { "max": { "type": "integer", "minimum": 1 } } }
+    ] },
+    "angriffe": { "type": "array", "items": {
+      "type": "object", "required": ["name", "bonus", "schaden"], "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" }, "bonus": { "type": "integer" },
+        "schaden": { "type": "string", "pattern": "^\\d+W\\d+([+-]\\d+)?$" },
+        "art": { "type": "string" }, "reichweite": { "type": "string" }, "notiz": { "type": "string" }
+      } } },
+    "trefferZusatz": { "description": "Optionaler Extraschaden, den man erst nach dem Treffer bestätigt", "type": "array", "items": {
+      "type": "object", "required": ["name", "schaden"], "additionalProperties": false,
+      "properties": { "name": { "type": "string" }, "schaden": { "type": "string" }, "art": { "type": "string" }, "kostet": { "description": "Name einer Ressource, von der 1 verbraucht wird", "type": "string" }, "notiz": { "type": "string" } } } },
+    "ressourcen": { "type": "array", "items": {
+      "type": "object", "required": ["name", "max", "erholung"], "additionalProperties": false,
+      "properties": { "name": { "type": "string" }, "max": { "type": "integer", "minimum": 1 }, "wuerfel": { "type": "string" }, "erholung": { "enum": ["kurz", "lang", "nie"] } } } },
+    "zauber": { "type": "object", "additionalProperties": false, "properties": {
+      "attribut": { "$ref": "#/$defs/attribut" },
+      "plaetze": { "description": "Zauberplätze Grad 1 bis 9", "type": "array", "maxItems": 9, "items": { "type": "integer", "minimum": 0 } },
+      "paktplaetze": { "description": "Hexenmeister, zurück bei kurzer Rast", "type": "object", "required": ["grad", "anzahl"], "additionalProperties": false, "properties": { "grad": { "type": "integer" }, "anzahl": { "type": "integer" } } },
+      "liste": { "type": "array", "items": {
+        "type": "object", "required": ["name", "grad"], "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" }, "grad": { "description": "0 = Zaubertrick", "type": "integer", "minimum": 0, "maximum": 9 },
+          "konzentration": { "type": "boolean" }, "ritual": { "type": "boolean" },
+          "zeit": { "type": "string" }, "reichweite": { "type": "string" },
+          "rettung": { "$ref": "#/$defs/attribut" }, "schaden": { "type": "string" },
+          "kurz": { "description": "Was passiert, in eigenen Worten", "type": "string" },
+          "kostet": { "description": "Name einer Ressource statt eines Zauberplatzes (z. B. Volkszauber)", "type": "string" },
+          "quelle": { "type": "string" } } } } } },
+    "merkmale": { "type": "array", "items": { "type": "object", "required": ["name", "text"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "text": { "type": "string" }, "quelle": { "type": "string" } } } },
+    "ausruestung": { "type": "array", "items": { "type": "object", "required": ["name"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "menge": { "type": "integer" }, "eingestimmt": { "type": "boolean" }, "notiz": { "type": "string" } } } },
+    "muenzen": { "type": "object", "additionalProperties": false, "properties": { "PM": { "type": "integer" }, "GM": { "type": "integer" }, "EM": { "type": "integer" }, "SM": { "type": "integer" }, "KM": { "type": "integer" } } },
+    "sprachen": { "type": "array", "items": { "type": "string" } },
+    "uebung": { "description": "Rüstung, Waffen, Werkzeuge", "type": "array", "items": { "type": "string" } },
+    "persoenlichkeit": { "type": "object", "additionalProperties": false, "properties": { "wesen": { "type": "string" }, "ideal": { "type": "string" }, "bindung": { "type": "string" }, "schwaeche": { "type": "string" } } },
+    "aussehen": { "type": "string" },
+    "geschichte": { "type": "object", "required": ["text"], "additionalProperties": false, "properties": { "text": { "type": "string" }, "fuerGm": { "type": "boolean", "default": false } } },
+    "notizen": { "type": "array", "items": { "type": "object", "required": ["titel", "text"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "titel": { "type": "string" }, "text": { "type": "string" }, "datum": { "type": "string" }, "fuerGm": { "type": "boolean", "default": false } } } },
+    "portrait": { "type": "string", "pattern": "^data:image/(jpeg|png|webp);base64," },
+    "stand": { "description": "Spielstand. Fehlt er, gilt alles als voll.", "type": "object", "additionalProperties": false, "properties": {
+      "tp": { "type": "integer" }, "tpTemporaer": { "type": "integer" },
+      "plaetzeVerbraucht": { "type": "array", "items": { "type": "integer" } },
+      "paktVerbraucht": { "type": "integer" },
+      "ressourcenVerbraucht": { "type": "object", "additionalProperties": { "type": "integer" } },
+      "trefferwuerfelVerbraucht": { "type": "object", "additionalProperties": { "type": "integer" } },
+      "konzentration": { "type": ["string", "null"] },
+      "todeswuerfe": { "type": "object", "properties": { "erfolge": { "type": "integer" }, "fehlschlaege": { "type": "integer" } } },
+      "zustaende": { "type": "array", "items": { "type": "string" } } } }
+  },
+  "$defs": { "attribut": { "enum": ["STR", "GES", "KON", "INT", "WEI", "CHA"] } }
+}
