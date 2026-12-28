@@ -31,6 +31,16 @@ const migrationen: string[] = [
 		benutzt_von INTEGER REFERENCES persons(id),
 		widerrufen_am INTEGER
 	);
+	`,
+	// 2: Charaktere. Gelöschte bleiben ohne Dokument stehen, damit andere Geräte davon erfahren
+	`
+	CREATE TABLE charaktere (
+		id TEXT PRIMARY KEY, -- UUID aus dem Browser
+		besitzer_id INTEGER NOT NULL REFERENCES persons(id),
+		dokument TEXT, -- JSON im Format charakter-v1, NULL = gelöscht
+		rev INTEGER NOT NULL
+	);
+	CREATE INDEX charaktere_besitzer ON charaktere(besitzer_id);
 	`
 ];
 
