@@ -15,6 +15,7 @@ Spieltisch führen, auf Handy und iPad, auch offline.
 - Ein Docker-Container mit SQLite
 
 ## Unterlagen
+- [Installation, Aktualisieren und Backup](docs/installation.md)
 - [Konzept](KONZEPT.md)
 - [Format `charakter-v1`](docs/charakter-format.md) mit [JSON-Schema](schema/charakter-v1.schema.json) und
   [Beispiel](beispiele/mira.json)
