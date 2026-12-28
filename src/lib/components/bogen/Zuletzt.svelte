@@ -19,8 +19,6 @@
 
 <style>
 	.leiste {
-		position: sticky;
-		bottom: 0;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -28,7 +26,7 @@
 	}
 	.da {
 		margin-inline: -1rem;
-		padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom));
+		padding: 0.6rem 1rem;
 		background: var(--mitternacht);
 		border-top: 1px solid var(--gold);
 	}

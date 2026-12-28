@@ -1,5 +1,5 @@
 import type { Charakter } from './charakter.ts';
-import { gesamtstufe } from './werte.ts';
+import { berechne, gesamtstufe } from './werte.ts';
 
 /**
  * Spielstand ändern nach docs/regeln.md. Reine Funktionen: Der übergebene Charakter bleibt unverändert, und in
@@ -238,11 +238,22 @@ export function wirke(c: Charakter, z: Zauber, mit: Wirkweise): Ergebnis {
 	if (!wirkweisen(c, z).some((w) => gleich(w, mit))) return unveraendert(c, `„${z.name}“ lässt sich so gerade nicht wirken.`);
 
 	const bezahlt = mit.art === 'frei' || mit.art === 'ritual' ? c : verbrauche(c, mit).charakter;
-	if (!z.konzentration) return unveraendert(bezahlt);
+	const wuerfe = wurfHinweise(c, z, mit);
+	if (!z.konzentration) return unveraendert(bezahlt, ...wuerfe);
 	return {
 		charakter: konzentration === z.name ? bezahlt : mitStand(bezahlt, { konzentration: z.name }),
-		hinweise: konzentration && konzentration !== z.name ? [`Die Konzentration auf „${konzentration}“ endet.`] : []
+		hinweise: [...wuerfe, ...(konzentration && konzentration !== z.name ? [`Die Konzentration auf „${konzentration}“ endet.`] : [])]
 	};
+}
+
+/** Was nach dem Wirken zu würfeln ist. Der Schaden im Format gilt für den eigenen Grad des Zaubers. */
+export function wurfHinweise(c: Charakter, z: Zauber, mit: Wirkweise): string[] {
+	const { zauberSg } = berechne(c);
+	const grad = mit.art === 'platz' ? mit.grad : mit.art === 'pakt' ? (c.zauber?.paktplaetze?.grad ?? z.grad) : z.grad;
+	const hinweise: string[] = [];
+	if (z.rettung) hinweise.push(`${z.rettung}-Rettungswurf der Ziele${zauberSg === null ? '' : ` gegen SG ${zauberSg}`}.`);
+	if (z.schaden) hinweise.push(`Würfle ${z.schaden} Schaden${grad > z.grad ? ` (gilt für Grad ${z.grad}, mit Grad ${grad} vielleicht mehr)` : ''}.`);
+	return hinweise;
 }
 
 export const beendeKonzentration = (c: Charakter): Charakter => (c.stand?.konzentration ? mitStand(c, { konzentration: null }) : c);

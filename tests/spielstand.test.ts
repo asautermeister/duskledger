@@ -279,3 +279,14 @@ test('eine Rast ohne Verbrauch ändert nichts', () => {
 	assert.equal(S.langeRast(c).charakter, c);
 	assert.equal(S.kurzeRast(c).charakter, c);
 });
+
+test('Wirken nennt, was zu würfeln ist', () => {
+	const c = borin({}, { zauber: { attribut: 'CHA', plaetze: [2, 1], paktplaetze: { grad: 2, anzahl: 1 }, liste: [] } });
+	const z = { name: 'Funkenregen', grad: 1, rettung: 'GES', schaden: '2W6' } as const;
+	assert.deepEqual(S.wirke(c, z, { art: 'platz', grad: 1 }).hinweise, ['GES-Rettungswurf der Ziele gegen SG 13.', 'Würfle 2W6 Schaden.']);
+	for (const mit of [{ art: 'platz', grad: 2 }, { art: 'pakt' }] as const) {
+		assert.equal(S.wirke(c, z, mit).hinweise[1], 'Würfle 2W6 Schaden (gilt für Grad 1, mit Grad 2 vielleicht mehr).');
+	}
+	assert.deepEqual(S.wirke(c, { name: 'Licht', grad: 0 }, { art: 'frei' }).hinweise, []);
+	assert.deepEqual(S.wirke(c, { ...z, konzentration: true }, { art: 'platz', grad: 1 }).hinweise.length, 2);
+});

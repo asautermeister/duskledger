@@ -23,7 +23,8 @@ export class Bogen {
 		return letzter && gleich(geraet.hole(this.id)?.stand, letzter.danach.stand) ? letzter.text : undefined;
 	}
 
-	async tue(text: string, aktion: (c: Charakter) => Ergebnis | Charakter) {
+	/** `immer`: auch dann melden, wenn sich der Spielstand nicht ändert, etwa bei einem Zaubertrick */
+	async tue(text: string, aktion: (c: Charakter) => Ergebnis | Charakter, immer = false) {
 		let schritt: Schritt | undefined;
 		let hinweise: string[] = [];
 		await geraet.aendere(this.id, (vorher) => {
@@ -34,7 +35,7 @@ export class Bogen {
 			return danach;
 		});
 		if (schritt) this.#schritte = [...this.#schritte, schritt].slice(-MAX_SCHRITTE);
-		if (schritt || hinweise.length) this.meldung = { text: schritt ? text : 'Nichts geändert', hinweise };
+		if (schritt || immer || hinweise.length) this.meldung = { text: schritt || immer ? text : 'Nichts geändert', hinweise };
 	}
 
 	async nimmZurueck() {
