@@ -95,7 +95,9 @@ small,
 }
 
 /* 1rem Schrift ist das Mindeste, sonst zoomt iOS beim Antippen hinein */
-input {
+input,
+select,
+textarea {
 	width: 100%;
 	min-height: 44px;
 	padding: 0.6rem 0.75rem;
@@ -138,4 +140,10 @@ button.haupt,
 }
 .erfolg {
 	color: var(--heilung-hell);
+}
+
+.knoepfe {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
 }

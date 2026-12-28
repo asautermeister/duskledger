@@ -101,6 +101,7 @@ Der Charakter ist **ein JSON-Dokument** im Format `charakter-v1`, samt Spielstan
 - Bogen-Seiten ohne Server-Rendering, damit sie offline öffnen. Verwaltung und Runden brauchen Verbindung.
 - Abmelden löscht lokale Daten, vorher warnen, falls etwas nicht übertragen ist.
 - Status sichtbar anzeigen: gespeichert, offline, abgemeldet.
+- Eine neue Programmversion wartet, bis man sie über einen Hinweis übernimmt.
 
 ### Schnittstelle
 Nur für die eigenen Charaktere, jede Anfrage nennt im Kopf `Duskledger-Konto` das Konto, dem die Daten auf dem Gerät
@@ -108,6 +109,7 @@ gehören. Passt es nicht zur Anmeldung, kommt 401 und das Gerät arbeitet offlin
 
 | Anfrage | Antwort |
 |---|---|
+| `GET /api/ich` (ohne Konto-Kopf) | `id`, `name` und `rolle` des angemeldeten Kontos |
 | `GET /api/charaktere` | Liste aus `id` und `rev`, auch gelöschte |
 | `GET /api/charaktere/<id>` | `dokument` (null = gelöscht) und `rev`; 404, wenn unbekannt oder fremd |
 | `PUT /api/charaktere/<id>` mit `rev` und `dokument` | 200 mit neuer `rev`; 409 mit dem Stand des Servers; 400 mit `fehler`; 413 über 2 MB |
@@ -119,6 +121,9 @@ schon ab 512 KB ab.
 - Einfügen oder Datei laden, prüfen, verständliche deutsche Fehlermeldung mit Feldname
 - Als neuen Charakter anlegen **oder vorhandenen aktualisieren** (Stufenaufstieg im Chat): dabei Porträt,
   Notizen und Spielstand behalten, wenn der Import sie nicht enthält
+  - Notizen gehen beim Aktualisieren nie verloren: gleiche Kennung wird ersetzt, neue kommen dazu
+  - Steigen die maximalen TP, steigen die aktuellen um denselben Wert mit
+  - Was sonst im Import fehlt, wird entfernt. Die Vorschau nennt es vorher
 - Export als Datei und in die Zwischenablage
 
 ### Sicherheit

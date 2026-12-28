@@ -3,7 +3,7 @@
 Selbst gehostete Charakter-App für D&D 5e (Regeln von 2014), genutzt am Spieltisch auf Handy und iPad.
 Schwesterprojekt der Rezeptkiste (https://github.com/asautermeister/rezeptkiste).
 
-**Stand: Format, Regelrechnung, Abgleich-Logik und Konten stehen, noch kein Charakterbogen.**
+**Stand: Format, Regelrechnung, Konten, Import/Export und Offline-Betrieb stehen, noch kein Charakterbogen.**
 
 ## Zuerst lesen
 1. `KONZEPT.md` – Funktionen, Rollen, Datenmodell, Offline-Abgleich, Etappen, offene Punkte
@@ -26,6 +26,8 @@ Alles andere in KONZEPT.md sind Vorschläge von Claude, die der Nutzer gesehen, 
 - Die Rezeptkiste als Vorlage nutzen (Konten, Sitzungen, OIDC, Einrichtung, Dockerfile, Workflows), aber
   nur übernehmen, was hier gebraucht wird: kein gemeinsames Passwort, keine KI-Anbieter.
 - Datenbank nur über neue Migrationen ändern.
+- Seiten unter `src/routes/(app)` laufen ohne Server (kein `+page.server.ts`, kein `+layout.server.ts`), Charaktere
+  dort nur über `src/lib/geraet.svelte.ts` lesen und ändern. Neue Adressen auch in `src/service-worker/index.ts` eintragen.
 - Keine externen Ressourcen (Schriften, CDN); strenge CSP. Schriften kommen über @fontsource.
 - Regelrechnung, Rasten, Import und Abgleich als reine Funktionen in `src/lib/` mit Tests (`npm test`).
 - Vor dem Abschluss: `npm run schutz`, `npm run check`, `npm test`, `npm run build`, Ansicht bei 390×844 und 1180×820.

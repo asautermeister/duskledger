@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import Abmelden from '#lib/components/Abmelden.svelte';
 	import NeuesPasswort from '#lib/components/NeuesPasswort.svelte';
 	import Passwortfeld from '#lib/components/Passwortfeld.svelte';
 	import { ROLLEN } from '#lib/rollen.ts';
@@ -49,5 +50,5 @@
 		<button>Andere Geräte abmelden</button>
 	</form>
 
-	<form method="POST" action="/logout"><button>Abmelden</button></form>
+	<Abmelden />
 </main>
