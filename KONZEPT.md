@@ -55,7 +55,8 @@ nicht würfelt.
 - **Kopf:** Porträt, Name, Klasse; RK, Initiative, Zauber-SG, passive Wahrnehmung; Knopf „Laden und sichern“
 - **Kampf:** TP mit Zahleneingabe + Schaden/Heilung, bei 0 TP Todesrettung (Erfolg/Fehlschlag), Ressourcen,
   Zauberplätze, Trefferwürfel, Angriffe (aufklappen: Würfel, Schaden, Schaden bei 20, Zusatz erst nach dem
-  Treffer), kurze und lange Rast. Verbrauchtes muss man auch zurücknehmen können (fehlt im Entwurf).
+  Treffer), kurze und lange Rast. Verbrauchtes gibt „+“ zurück, dazu nimmt
+  „Zurücknehmen“ Schritt für Schritt zurück, solange kein anderes Gerät den Spielstand geändert hat (fehlt im Entwurf).
 - **Zauber:** nach Grad, „Wirken“ zieht Platz oder Ressource ab und setzt Konzentration; höheren Platz wählbar
 - **Werte:** Attribute, Rettungswürfe, alle Fertigkeiten
 - **Notizen:** Datum, Text, Freigabe für den GM

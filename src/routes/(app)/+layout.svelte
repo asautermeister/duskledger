@@ -24,7 +24,7 @@
 	<span class={['lage', geraet.lage]} role="status">{LAGE[geraet.lage]}{wartet ? ', nur hier' : ''}</span>
 </Kopf>
 
-<main class="seite">
+<main class={['seite', page.route.id === '/(app)/charakter/[id]' && 'breit']}>
 	<NeueVersion />
 	{#if geraet.speicherFehler}
 		<p class="karte fehler" role="alert">

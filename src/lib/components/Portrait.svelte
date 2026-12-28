@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { Charakter } from '#lib/charakter.ts';
 
-	let { c, groesse = 56 }: { c: Charakter; groesse?: number } = $props();
+	let { c, groesse = 56, rund = false }: { c: Charakter; groesse?: number; rund?: boolean } = $props();
 </script>
 
 {#if c.portrait}
-	<img src={c.portrait} alt="" width={groesse} height={groesse} />
+	<img class={{ rund }} src={c.portrait} alt="" width={groesse} height={groesse} />
 {:else}
-	<span style:width="{groesse}px" style:height="{groesse}px" style:font-size="{groesse * 0.45}px" aria-hidden="true">{[...c.name][0]}</span>
+	<span class={{ rund }} style:width="{groesse}px" style:height="{groesse}px" style:font-size="{groesse * 0.45}px" aria-hidden="true">{[...c.name][0]}</span>
 {/if}
 
 <style>
@@ -16,6 +16,10 @@
 		flex: none;
 		border-radius: 0.6rem;
 		object-fit: cover;
+	}
+	.rund {
+		border: 2px solid var(--gold);
+		border-radius: 50%;
 	}
 	span {
 		display: grid;
