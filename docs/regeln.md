@@ -6,10 +6,18 @@
 - Passive Wahrnehmung: 10 + Wahrnehmung; Zauber-SG: 8 + Übungsbonus + Modifikator; Zauberangriff ohne die 8
 - Kritischer Treffer: nur die Schadenswürfel doppelt, auch beim Zusatzschaden
 - Schaden zieht zuerst temporäre TP ab. Bei 0 TP endet Konzentration
-- Konzentration bei Schaden: KON-Rettungswurf gegen SG 10 oder halben Schaden, der höhere Wert → nur Hinweis zeigen
-- Schaden bei 0 TP: 1 Fehlschlag (kritisch 2). Heilung setzt Todeswürfe zurück
-- Kurze Rast: Ressourcen `kurz` und Paktplätze; Trefferwürfel trägt der Spieler selbst ein
-- Lange Rast: TP, Zauberplätze, Ressourcen `kurz` und `lang`, halbe Trefferwürfel (abgerundet, mindestens 1)
+- Konzentration bei Schaden: KON-Rettungswurf gegen SG 10 oder halben Schaden, der höhere Wert → nur Hinweis zeigen.
+  Zählt auch, wenn temporäre TP den Schaden abfangen
+- Schaden bei 0 TP: 1 Fehlschlag (kritisch 2). Bleiben nach 0 TP noch so viele Punkte wie die maximalen TP: sofort tot
+- Todeswurf: 1 zählt als zwei Fehlschläge, 20 bringt 1 TP. Heilung setzt Todeswürfe zurück
+- Im Spielstand heißt bei 0 TP: 3 Erfolge = stabil, 3 Fehlschläge = tot. Schaden beendet „stabil“ und zählt von vorn
+- Temporäre TP addieren sich nicht, der Spieler wählt
+- Wirken: Zauber mit `kostet` nur über die Ressource, sonst Platz ab Zaubergrad, Paktplatz oder Ritual ohne Platz
+- Kurze Rast: Ressourcen `kurz` und Paktplätze; Trefferwürfel und gewürfelte TP trägt der Spieler selbst ein
+- Lange Rast: TP, Zauberplätze, Ressourcen `kurz` und `lang`, halbe Trefferwürfel (abgerundet, mindestens 1, die
+  größten zuerst). Temporäre TP und Konzentration enden. Erschöpfung nur als Hinweis
+
+Umgesetzt in `src/lib/werte.ts` und `src/lib/spielstand.ts`.
 
 ## Kontrollwerte
 | | Mira (`beispiele/mira.json`) | Borin (`beispiele/borin.json`) |
