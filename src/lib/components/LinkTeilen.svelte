@@ -34,10 +34,3 @@
 	</div>
 	<p class="leise">Der Link wird nur jetzt angezeigt und funktioniert einmal.</p>
 </div>
-
-<style>
-	.knoepfe {
-		display: flex;
-		gap: 0.5rem;
-	}
-</style>

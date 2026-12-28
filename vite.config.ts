@@ -11,6 +11,8 @@ export default defineConfig({
 				runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
 			},
 			adapter: adapter(),
+			// Die Seitenhülle gilt für jede Adresse, relative Pfade gingen dort ins Leere
+			paths: { relative: false },
 			// Die App lädt nur eigene Dateien
 			csp: {
 				mode: 'auto',
@@ -18,7 +20,8 @@ export default defineConfig({
 					'default-src': ['self'],
 					'script-src': ['self'],
 					'style-src': ['self', 'unsafe-inline'],
-					'img-src': ['self'],
+					// data: für Porträts, sie stecken im Charakter
+					'img-src': ['self', 'data:'],
 					'font-src': ['self'],
 					'connect-src': ['self'],
 					'manifest-src': ['self'],

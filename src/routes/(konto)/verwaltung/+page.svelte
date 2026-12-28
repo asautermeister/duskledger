@@ -111,9 +111,4 @@
 	li + li {
 		border-top: 1px solid color-mix(in srgb, var(--gedaempft) 35%, transparent);
 	}
-	.knoepfe {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
 </style>

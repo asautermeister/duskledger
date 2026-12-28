@@ -23,7 +23,7 @@ export const init: ServerInit = () => {
 };
 
 /** Alles andere braucht eine Anmeldung. Dateien aus static/ und _app/ kommen hier gar nicht erst an. */
-const OFFEN = ['/login', '/einrichtung', '/einladung/[token]'];
+const OFFEN = ['/login', '/einrichtung', '/einladung/[token]', '/huelle'];
 
 const KOPFZEILEN = {
 	'X-Robots-Tag': 'noindex, nofollow',
@@ -37,7 +37,8 @@ const KOPFZEILEN = {
 };
 
 export const handle: Handle = async ({ event, resolve }) => {
-	const route = event.route.id;
+	// Ohne die Gruppen (app) und (konto), leer ist die Startseite
+	const route = event.route.id && (event.route.id.replace(/\/\([^)]+\)/g, '') || '/');
 	const konto = leseSitzung(event.cookies);
 	event.locals.nutzer = konto && { id: konto.id, name: konto.name, rolle: konto.rolle };
 
@@ -45,13 +46,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Es nennt immer das Konto, dem seine Daten gehören. Meldet sich im selben Browser jemand anderes an, landen sie
 	// sonst im falschen Konto.
 	if (route?.startsWith('/api/')) {
-		if (!event.locals.nutzer || event.request.headers.get(KONTO_KOPF) !== String(event.locals.nutzer.id)) {
+		const passt = route === '/api/ich' || event.request.headers.get(KONTO_KOPF) === String(event.locals.nutzer?.id);
+		if (!event.locals.nutzer || !passt) {
 			return json({ fehler: ['Nicht angemeldet.'] }, { status: 401, headers: KOPFZEILEN });
 		}
 	} else if (route) {
 		// Ohne Route gibt es nur die Fehlerseite
 		if (brauchtEinrichtung()) {
-			if (route !== '/einrichtung') redirect(303, '/einrichtung');
+			if (route !== '/einrichtung' && route !== '/huelle') redirect(303, '/einrichtung');
 		} else if (!event.locals.nutzer && !OFFEN.includes(route)) {
 			const ziel = event.url.pathname + event.url.search;
 			redirect(303, ziel === '/' ? '/login' : `/login?ziel=${encodeURIComponent(ziel)}`);
