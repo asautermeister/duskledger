@@ -1,0 +1,83 @@
+{
+  "format": "charakter-v1",
+  "name": "Borin Aschenhall",
+  "volk": "Hügelzwerg",
+  "klassen": [
+    { "klasse": "Kämpfer", "unterklasse": "Champion", "stufe": 3, "trefferwuerfel": 10 },
+    { "klasse": "Hexenmeister", "unterklasse": "Unhold", "stufe": 2, "trefferwuerfel": 8 }
+  ],
+  "hintergrund": "Akolyth",
+  "gesinnung": "rechtschaffen neutral",
+  "gottheit": "die Alte Esse",
+  "attribute": { "STR": 16, "GES": 12, "KON": 14, "INT": 10, "WEI": 13, "CHA": 14 },
+  "rettungswuerfe": ["STR", "KON"],
+  "fertigkeiten": {
+    "Athletik": "geuebt",
+    "Wahrnehmung": "geuebt",
+    "Motiv erkennen": "geuebt",
+    "Religion": "geuebt"
+  },
+  "alleskoenner": false,
+  "rk": 18,
+  "initiativeBonus": 0,
+  "bewegung": "7,5 m",
+  "tp": { "max": 47 },
+  "angriffe": [
+    { "name": "Kriegshammer", "bonus": 6, "schaden": "1W8+3", "art": "Wucht", "reichweite": "1,5 m", "notiz": "Kritisch bei 19 und 20" }
+  ],
+  "trefferZusatz": [
+    { "name": "Glutstein", "schaden": "1W6", "art": "Feuer", "kostet": "Glutstein", "notiz": "Sitzt im Hammerkopf" }
+  ],
+  "ressourcen": [
+    { "name": "Zweiter Atem", "max": 1, "wuerfel": "1W10+3", "erholung": "kurz" },
+    { "name": "Tatendrang", "max": 1, "erholung": "kurz" },
+    { "name": "Glutstein", "max": 3, "erholung": "lang" },
+    { "name": "Runenlinse", "max": 1, "erholung": "lang" }
+  ],
+  "zauber": {
+    "attribut": "CHA",
+    "paktplaetze": { "grad": 1, "anzahl": 2 },
+    "liste": [
+      { "name": "Schauriger Strahl", "grad": 0, "zeit": "1 Aktion", "reichweite": "36 m", "schaden": "1W10", "kurz": "Zwei Strahlen, für jeden einzeln angreifen." },
+      { "name": "Höllischer Tadel", "grad": 1, "zeit": "1 Reaktion", "reichweite": "18 m", "rettung": "GES", "schaden": "2W10", "kurz": "Wer dich verletzt, steht in Flammen. Rettung halbiert." },
+      { "name": "Schutz vor Gut und Böse", "grad": 1, "konzentration": true, "zeit": "1 Aktion", "reichweite": "Berührung", "kurz": "Ein Ziel ist gegen Wesen von anderen Ebenen geschützt." },
+      { "name": "Magie entdecken", "grad": 1, "konzentration": true, "ritual": true, "zeit": "1 Aktion", "reichweite": "Selbst", "kurz": "Zeigt Magie in der Nähe.", "kostet": "Runenlinse", "quelle": "Runenlinse" }
+    ]
+  },
+  "merkmale": [
+    { "name": "Zweiter Atem", "text": "Als Bonusaktion selbst etwas heilen.", "quelle": "Kämpfer" },
+    { "name": "Tatendrang", "text": "Im eigenen Zug eine Aktion mehr.", "quelle": "Kämpfer" }
+  ],
+  "ausruestung": [
+    { "name": "Kettenpanzer" },
+    { "name": "Schild" },
+    { "name": "Runenlinse", "eingestimmt": true, "notiz": "Leicht gesprungen" },
+    { "name": "Fackel", "menge": 5 }
+  ],
+  "muenzen": { "PM": 0, "GM": 42, "EM": 0, "SM": 7, "KM": 12 },
+  "sprachen": ["Gemeinsprache", "Zwergisch"],
+  "uebung": ["Alle Rüstungen", "Schilde", "Kriegswaffen", "Schmiedewerkzeug"],
+  "persoenlichkeit": {
+    "wesen": "Zählt beim Denken Hammerschläge.",
+    "ideal": "Was man baut, soll halten.",
+    "bindung": "Die erloschene Schmiede seiner Familie.",
+    "schwaeche": "Schlägt keinen Handel aus."
+  },
+  "aussehen": "Rußiger Bart, Brandnarben an beiden Unterarmen.",
+  "geschichte": { "text": "Als die Schmiede erlosch, antwortete im Schacht etwas anderes.", "fuerGm": true },
+  "notizen": [
+    { "id": "n1", "titel": "Am Stadttor", "text": "Die Wache schuldet mir einen Gefallen.", "datum": "2026-01-10", "fuerGm": true },
+    { "id": "n2", "titel": "Verdacht", "text": "Dem Händler traue ich nicht.", "datum": "2026-01-17" }
+  ],
+  "portrait": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "stand": {
+    "tp": 31,
+    "tpTemporaer": 4,
+    "paktVerbraucht": 1,
+    "ressourcenVerbraucht": { "Glutstein": 2 },
+    "trefferwuerfelVerbraucht": { "Kämpfer": 1 },
+    "konzentration": "Schutz vor Gut und Böse",
+    "todeswuerfe": { "erfolge": 0, "fehlschlaege": 0 },
+    "zustaende": ["Liegend"]
+  }
+}

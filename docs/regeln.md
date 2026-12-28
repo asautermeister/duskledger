@@ -12,17 +12,19 @@
 - Lange Rast: TP, Zauberplätze, Ressourcen `kurz` und `lang`, halbe Trefferwürfel (abgerundet, mindestens 1)
 
 ## Kontrollwerte
-| | Mira (`beispiele/mira.json`) |
-|---|---|
-| Übungsbonus | +2 |
-| Initiative | +3 |
-| Passive Wahrnehmung | 14 |
-| Zauber-SG / Angriff | 12 / +4 |
-| Rettungswürfe STR GES KON INT WEI CHA | 3 5 1 0 2 −1 |
-| Wahrnehmung | +4 |
-| Heimlichkeit | +5 |
+| | Mira (`beispiele/mira.json`) | Borin (`beispiele/borin.json`) |
+|---|---|---|
+| Übungsbonus | +2 | +3 |
+| Initiative | +3 | +1 |
+| Passive Wahrnehmung | 14 | 14 |
+| Zauber-SG / Angriff | 12 / +4 | 13 / +5 |
+| Rettungswürfe STR GES KON INT WEI CHA | 3 5 1 0 2 −1 | 6 1 5 0 1 2 |
+| Wahrnehmung | +4 | +4 |
+| Heimlichkeit | +5 | +1 |
 
-Kontrollwerte echter Charaktere gehören nach `privat/`, nicht hierher.
+Echte Charaktere bleiben in `privat/`. Liegen dort JSON-Dateien im Format `charakter-v1`, prüft `npm test` sie mit
+und vergleicht sie mit `privat/kontrollwerte.json`, falls es die gibt: je Dateiname die erwarteten Werte, benannt
+wie in `src/lib/werte.ts`.
 
 ## Quellen für das Nachschlagewerk (Version 2)
 - SRD 5.1 deutsch, CC-BY-4.0: https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_DE.pdf

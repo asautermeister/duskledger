@@ -3,7 +3,7 @@
 Selbst gehostete Charakter-App für D&D 5e (Regeln von 2014), genutzt am Spieltisch auf Handy und iPad.
 Schwesterprojekt der Rezeptkiste (https://github.com/asautermeister/rezeptkiste).
 
-**Stand: Grundgerüst steht (Schritt 1), noch keine Funktionen.**
+**Stand: Grundgerüst, Formatprüfung und Regelrechnung stehen, noch keine Oberfläche.**
 
 ## Zuerst lesen
 1. `KONZEPT.md` – Funktionen, Rollen, Datenmodell, Offline-Abgleich, Etappen, offene Punkte

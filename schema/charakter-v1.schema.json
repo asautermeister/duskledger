@@ -85,7 +85,7 @@
       "ressourcenVerbraucht": { "type": "object", "additionalProperties": { "type": "integer" } },
       "trefferwuerfelVerbraucht": { "type": "object", "additionalProperties": { "type": "integer" } },
       "konzentration": { "type": ["string", "null"] },
-      "todeswuerfe": { "type": "object", "properties": { "erfolge": { "type": "integer" }, "fehlschlaege": { "type": "integer" } } },
+      "todeswuerfe": { "type": "object", "additionalProperties": false, "properties": { "erfolge": { "type": "integer" }, "fehlschlaege": { "type": "integer" } } },
       "zustaende": { "type": "array", "items": { "type": "string" } } } }
   },
   "$defs": { "attribut": { "enum": ["STR", "GES", "KON", "INT", "WEI", "CHA"] } }
