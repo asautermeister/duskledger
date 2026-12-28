@@ -46,3 +46,96 @@ h1 {
 	outline: 3px solid var(--gold);
 	outline-offset: 2px;
 }
+
+h2 {
+	margin: 0;
+	font-size: 1.25rem;
+	line-height: 1.3;
+}
+
+a {
+	color: var(--gold);
+}
+
+.seite {
+	width: min(100%, 44rem);
+	margin: 0 auto;
+	padding: 1.5rem max(1rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+.seite.schmal {
+	width: min(100%, 27rem);
+}
+
+.karte,
+.stapel {
+	display: grid;
+	gap: 1rem;
+}
+.karte {
+	margin: 0 0 1rem;
+	padding: 1.25rem;
+	background: var(--violett);
+	border-radius: 0.75rem;
+}
+.karte p,
+.stapel p {
+	margin: 0;
+}
+
+label {
+	display: grid;
+	gap: 0.35rem;
+	font-weight: 600;
+}
+small,
+.leise {
+	font-size: 0.95rem;
+	font-weight: 400;
+	color: var(--gedaempft);
+}
+
+/* 1rem Schrift ist das Mindeste, sonst zoomt iOS beim Antippen hinein */
+input {
+	width: 100%;
+	min-height: 44px;
+	padding: 0.6rem 0.75rem;
+	color: var(--pergament);
+	background: var(--mitternacht);
+	border: 1px solid var(--gedaempft);
+	border-radius: 0.5rem;
+	font: inherit;
+	font-weight: 400;
+}
+input:disabled {
+	color: var(--gedaempft);
+}
+
+button,
+.knopf {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 0.5rem 1rem;
+	color: var(--pergament);
+	background: none;
+	border: 1px solid var(--gedaempft);
+	border-radius: 0.5rem;
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+button.haupt,
+.knopf.haupt {
+	color: var(--mitternacht);
+	background: var(--gold);
+	border-color: var(--gold);
+}
+
+.fehler {
+	color: var(--glut-hell);
+}
+.erfolg {
+	color: var(--heilung-hell);
+}
