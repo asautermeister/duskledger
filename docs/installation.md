@@ -1,0 +1,67 @@
+# Installation und Betrieb
+
+[← Zurück zur Übersicht](../README.md)
+
+Ein Container mit SQLite, davor ein vorhandener Webserver mit HTTPS (hier Caddy). Ohne HTTPS funktioniert der
+Betrieb ohne Verbindung nicht. Die Domain muss schon auf den Server zeigen.
+
+## Einrichten
+
+```bash
+git clone https://github.com/asautermeister/duskledger.git
+cd duskledger
+cp .env.example .env && chmod 600 .env
+sudo ss -tlnp | grep ':3001 '     # keine Ausgabe: Port ist frei
+nano .env                         # ORIGIN und bei Bedarf HOST_PORT
+docker compose pull
+docker compose up -d
+curl -sIL http://127.0.0.1:3001/login | grep HTTP     # zuletzt 200
+```
+
+Den Block aus [`deploy/Caddyfile.example`](../deploy/Caddyfile.example) ins Caddyfile übernehmen, Domain und Port
+anpassen und Caddy neu laden.
+
+Danach die Adresse im Browser öffnen. Der Code für die Einrichtung steht im Log und wechselt bei jedem Neustart:
+
+```bash
+docker compose logs app | grep Einrichtung
+```
+
+Das erste Konto ist der Server-Admin.
+
+## Aktualisieren
+
+```bash
+git pull && docker compose pull && docker compose up -d
+```
+
+Jeder Merge auf `main` ergibt ein neues Image. Zurück auf einen älteren Stand: `DUSKLEDGER_IMAGE` in `.env`. Hat die
+neuere Version die Datenbank schon umgestellt, startet die ältere nicht mehr. Dann hilft nur ein Backup von vorher.
+
+## Backup
+
+Der Container `backup` legt jede Nacht um 03:45 eine geprüfte Kopie der Datenbank nach `backups/` und behält sie
+30 Tage. Sofort sichern:
+
+```bash
+docker compose exec backup /backup.sh now
+```
+
+Dafür muss die App laufen. Die Kopien liegen auf demselben Rechner. Den Ordner deshalb zusätzlich woanders hin spiegeln.
+
+## Wiederherstellen
+
+```bash
+docker compose stop app
+gunzip -c backups/duskledger-DATUM.db.gz > /tmp/duskledger.db
+docker compose run --rm --no-deps -T --user node --entrypoint sh app -c \
+  'cat > /data/neu.db && rm -f /data/duskledger.db-wal /data/duskledger.db-shm && mv /data/neu.db /data/duskledger.db' \
+  < /tmp/duskledger.db
+rm /tmp/duskledger.db
+docker compose start app
+```
+
+## Admin-Passwort vergessen
+
+`ADMIN_RESET=1` in `.env` setzen, `docker compose up -d`, den Link aus `docker compose logs app` öffnen, die Zeile
+wieder entfernen und noch einmal `docker compose up -d`.
