@@ -3,7 +3,7 @@
 Selbst gehosteter Charakterbogen für D&D 5e (Regeln von 2014): Trefferpunkte, Zauberplätze und Notizen am
 Spieltisch führen, auf Handy und iPad, auch offline.
 
-> **In Planung.** Es gibt noch keinen lauffähigen Code. Hier liegen Konzept und Datenformat.
+> **Im Aufbau.** Bisher gibt es nur das Grundgerüst mit einer Startseite, noch keine Funktionen.
 
 ## Geplant für Version 1
 - Charakterbogen mit TP, Zauberplätzen, Ressourcen, Rasten und Konzentration. Gewürfelt wird selbst, die App
@@ -21,6 +21,16 @@ Spieltisch führen, auf Handy und iPad, auch offline.
 - [Regeln und Kontrollwerte](docs/regeln.md)
 - [Hinweise für Claude Code](CLAUDE.md)
 
+## Entwickeln
+Braucht Node 24 oder neuer.
+
+```bash
+npm install
+npm run dev
+```
+
+Prüfen: `npm run schutz`, `npm run check`, `npm test`, `npm run build`.
+
 ## Lizenz
 [Apache 2.0](LICENSE). Inoffizielles Fanprojekt, nicht mit Wizards of the Coast verbunden. Das Repo enthält keine
-Texte aus Regelbüchern.
+Texte aus Regelbüchern. Die Schriften Cinzel und Fira Sans stehen unter der SIL Open Font License 1.1.

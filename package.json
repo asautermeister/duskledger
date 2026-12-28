@@ -1,6 +1,6 @@
 {
 	"name": "duskledger",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
 	"type": "module",
 	"imports": {
@@ -12,11 +12,12 @@
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"test": "node --test 'tests/*.test.ts'"
+		"test": "node --test 'tests/*.test.ts'",
+		"schutz": "sh scripts/schutz.sh"
 	},
 	"devDependencies": {
-		"@fontsource/alegreya": "^5.2.8",
-		"@fontsource/alegreya-sans": "^5.2.8",
+		"@fontsource/cinzel": "^6.0.0",
+		"@fontsource/fira-sans": "^6.0.1",
 		"@sveltejs/adapter-node": "^6.0.6",
 		"@sveltejs/kit": "^3.2.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",

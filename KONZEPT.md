@@ -28,9 +28,26 @@ Ersteinrichtung: Einmal-Code im Container-Log, damit sich kein Fremder zuerst al
 Anmeldung mit Name und Passwort, zusätzlich optional Pocket ID (OIDC, Verknüpfen im Profil).
 
 ## Oberfläche
-Dunkel, siehe `entwurf/`. Schriften Alegreya (Überschriften) und Alegreya Sans. Tippflächen mindestens 44 px.
-Farben: Grund `#12131f`, Kopf `#1a1c2e`, Fläche `#262941`, Text `#e6e9f7`, gedämpft `#a9afca`,
-Akzent `#b9c4f5`, Schaden `#8a3f2c`, Heilung `#38518f`, Warnung `#f0a07c`.
+Dunkel. Aufbau siehe `entwurf/`, Farben und Schriften wie hier. Tippflächen mindestens 44 px.
+
+Schriften: Cinzel nur für Schriftzug und große Titel, sonst Fira Sans, Werte mit gleich breiten Ziffern.
+
+| Farbe | Wert | Für |
+|---|---|---|
+| Mitternacht | `#0f0b1e` | Grund, Schrift auf Gold und Orange |
+| Violett | `#2c1a4d` | Kopf, Flächen |
+| Pergament | `#e8dfce` | Text |
+| Pergament gedämpft | `#b8adc4` | Nebentext |
+| Gold | `#f59e0b` | Aktives, Knöpfe |
+| Lila | `#8b5cf6` | Magie, Zauberplätze (nur Flächen und Symbole) |
+| Lila hell | `#b79bff` | Magie als Text |
+| Glut | `#e05326` | TP, Schaden (nur Flächen und Symbole) |
+| Glut hell | `#ff9066` | Schaden, Warnung als Text |
+| Heilung | `#3f8f68` | Heilung (nur Flächen und Symbole) |
+| Heilung hell | `#86d6aa` | Heilung als Text |
+
+Die Werte stehen in `src/app.css`; `tests/farben.test.ts` prüft den Kontrast. Kein Würfel als Knopf, weil die App
+nicht würfelt.
 
 - **Kopf:** Porträt, Name, Klasse; RK, Initiative, Zauber-SG, passive Wahrnehmung; Knopf „Laden und sichern“
 - **Kampf:** TP mit Zahleneingabe + Schaden/Heilung, bei 0 TP Todesrettung (Erfolg/Fehlschlag), Ressourcen,
@@ -96,7 +113,4 @@ schreibgeschütztem Dateisystem. Der Image-Workflow der Rezeptkiste läuft nur i
 3. **Später:** Hilfe beim Stufenaufstieg, optional Würfeln, Farbthemes (Idee: schillerndes „Opal“)
 
 ## Offen
-- Repo öffentlich oder privat (Image-Workflow, siehe Hosting)
-- Subdomain (Vorschlag in `privat/server.md`)
-- Spielen alle in der Runde nach den Regeln von 2014?
 - Braucht ihr weitere Klassen-Sonderfälle? Hexenmeister-Paktplätze sind im Format vorgesehen
