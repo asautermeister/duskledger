@@ -1,0 +1,48 @@
+/* Farben: Bedeutung und Regeln stehen in KONZEPT.md, den Kontrast prüft tests/farben.test.ts */
+:root {
+	--mitternacht: #0f0b1e;
+	--violett: #2c1a4d;
+	--pergament: #e8dfce;
+	--gedaempft: #b8adc4;
+	--gold: #f59e0b;
+	--lila: #8b5cf6;
+	--lila-hell: #b79bff;
+	--glut: #e05326;
+	--glut-hell: #ff9066;
+	--heilung: #3f8f68;
+	--heilung-hell: #86d6aa;
+
+	--schrift: 'Fira Sans', system-ui, sans-serif;
+	--schrift-titel: 'Cinzel', Georgia, serif;
+
+	color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	background: var(--mitternacht);
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	min-height: 100dvh;
+	color: var(--pergament);
+	font: 400 1.0625rem/1.5 var(--schrift);
+	font-variant-numeric: tabular-nums;
+}
+
+h1 {
+	font: 600 2rem/1.2 var(--schrift-titel);
+}
+
+:focus-visible {
+	outline: 3px solid var(--gold);
+	outline-offset: 2px;
+}
