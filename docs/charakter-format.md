@@ -1,7 +1,7 @@
 # Format `charakter-v1`
 
 Verbindlich ist `schema/charakter-v1.schema.json`. Kleinstes Beispiel: `beispiele/mira.json`,
-ein vollständiges folgt mit Schritt 2. Echte Charaktere bleiben in `privat/`.
+vollständiges: `beispiele/borin.json`. Echte Charaktere bleiben in `privat/`.
 
 - **Pflicht:** `format`, `name`, `volk`, `klassen`, `attribute`, `tp`. Alles andere darf fehlen.
 - `tp` darf beim Import eine Zahl sein (`31`) und wird zu `{ "max": 31 }`.
@@ -12,7 +12,8 @@ ein vollständiges folgt mit Schritt 2. Echte Charaktere bleiben in `privat/`.
 - `erholung`: `kurz` (kurze **oder** lange Rast), `lang`, `nie`.
 - `stand` ist der Spielstand. Fehlt er, ist alles voll.
 - `fuerGm` fehlt = privat.
-- Unbekannte Felder beim Import verwerfen und nennen, nicht abbrechen.
+- Unbekannte Felder beim Import verwerfen und nennen, nicht abbrechen. Eine unbekannte Fertigkeit
+  zählt als unbekanntes Feld.
 
 ## Vorlage für den Chat
 > Erstelle einen D&D-5e-Charakter (Regeln 2014) als einen einzigen JSON-Block im Format `charakter-v1` nach dem
