@@ -75,9 +75,9 @@ nicht würfelt.
 - **Nachschlagen** (`/nachschlagen`): Zauber, Zustände, Kampfregeln, Klassen und Ausrüstung aus dem SRD 5.1, mit Suche, Bereich, Klasse und Grad.
   „Nächste Stufe ansehen“ unter „Mehr“ zeigt je Klasse, was beim Aufstieg dazukommt. Eingetragen wird es von Hand.
   Im Bogen öffnet „Regeltext“ den Zauber oder die Waffe, ein Tipp auf Zustand, Klassenmerkmal oder Gegenstand dessen Regeln, sofern es sie im SRD gibt. „Kampfregeln“ in der Kampfansicht zeigt Aktionen, Deckung, Ringen und den Rest des Kapitels. Alles auch offline
-- **Aus Buchseite** (nur mit `ANTHROPIC_API_KEY`): Foto einer Regelbuchseite, die Claude API liest Zauber und Merkmale heraus,
+- **Aus Buchseite** (nur mit `ANTHROPIC_API_KEY`): Foto einer Regelbuchseite, die Claude API liest Zauber, Merkmale und Gegenstände heraus,
   kurz und in eigenen Worten. Der Spieler prüft, ändert oder entfernt sie, erst dann kommen sie in seinen Charakter. Gleichnamiges
-  wird ersetzt. Der Server speichert weder Foto noch Ergebnis. Braucht Verbindung. Gegenstände folgen
+  wird ersetzt. Der Server speichert weder Foto noch Ergebnis. Braucht Verbindung. Gegenstände kommen abgelegt an
 - **Bearbeiten:** eine Maske für alle Felder, auch zum Neuanlegen. Geprüft wird beim Speichern. Übernommen wird nur, was in
   der Maske geändert wurde, der Spielstand von anderen Geräten bleibt. Zustände setzt man in der Kampfansicht
 - **iPad quer:** links der Bogen, rechts dauerhaft die Notizen (ab 64rem Breite, der Reiter entfällt dann)
@@ -135,7 +135,7 @@ gehören. Passt es nicht zur Anmeldung, kommt 401 und das Gerät arbeitet offlin
 | `GET /api/charaktere` | Liste aus `id` und `rev`, auch gelöschte |
 | `GET /api/charaktere/<id>` | `dokument` (null = gelöscht) und `rev`; 404, wenn unbekannt oder fremd |
 | `PUT /api/charaktere/<id>` mit `rev` und `dokument` | 200 mit neuer `rev`; 409 mit dem Stand des Servers; 400 mit `fehler`; 413 über 2 MB |
-| `POST /api/foto` mit einem JPEG bis 2 MB | Vorschläge: `zauber`, `merkmale`, `unsicher`; 404 ohne Schlüssel; 429 nach 30 Fotos in 15 Minuten je Konto |
+| `POST /api/foto` mit einem JPEG bis 2 MB | Vorschläge: `zauber`, `merkmale`, `gegenstaende`, `unsicher`; 404 ohne Schlüssel; 429 nach 30 Fotos in 15 Minuten je Konto |
 | `GET /api/runden/<id>` | nur für den GM: `spieler` (Anzahl) und `charaktere` als Kurzfassung; sonst 404 |
 | `GET /api/runden/<id>/<charakter>?rev=` | nur für den GM: `dokument` ohne Privates, `rev`, `spieler`; 204, wenn `rev` noch stimmt; sonst 404 |
 

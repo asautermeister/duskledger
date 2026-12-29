@@ -89,7 +89,7 @@ verknüpfen.
 
 ## Buchseiten fotografieren
 
-Optional. Die App liest Zauber und Merkmale von einem Foto, über die Claude API von Anthropic. Ohne Schlüssel fehlt der
+Optional. Die App liest Zauber, Merkmale und Gegenstände von einem Foto, über die Claude API von Anthropic. Ohne Schlüssel fehlt der
 Knopf, alles andere bleibt gleich.
 
 1. Unter <https://platform.claude.com> ein Konto anlegen, Guthaben kaufen und einen API-Schlüssel erstellen. Ein Claude-Abo

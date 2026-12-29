@@ -37,7 +37,15 @@ after(() => {
 const zauber = {
 	name: 'Nebelglocke', grad: 2, konzentration: true, ritual: false, zeit: '1 Aktion', reichweite: '18 m', rettung: 'keiner', schaden: '', kurz: 'Erfundener Testzauber.', quelle: ''
 };
-const fund = { zauber: [zauber], merkmale: [{ name: 'Teststolz', text: 'Erfundenes Merkmal.', quelle: '' }], unsicher: ['Teststolz', 'Gibt es nicht'] };
+const ohneWirkung = { rk: 0, rettungswuerfe: 0, initiative: 0, zauberSg: 0, zauberangriff: 0, fertigkeiten: [], vorteil: [], attribute: [] };
+const gegenstaende = [
+	{
+		...ohneWirkung, name: 'Testhandschuh', seltenheit: 'selten', einstimmung: true, rk: 1, notiz: 'Erfunden.',
+		fertigkeiten: [{ fertigkeit: 'Athletik', bonus: 2 }], vorteil: ['Heimlichkeit', 'Heimlichkeit'], attribute: [{ attribut: 'STR', mindestens: 19 }]
+	},
+	{ ...ohneWirkung, name: 'Testlöffel', seltenheit: 'keine Angabe', einstimmung: false, notiz: '' }
+];
+const fund = { zauber: [zauber], merkmale: [{ name: 'Teststolz', text: 'Erfundenes Merkmal.', quelle: '' }], gegenstaende, unsicher: ['Teststolz', 'Gibt es nicht'] };
 const nachricht = (inhalt: unknown, stop_reason = 'end_turn') => ({
 	status: 200,
 	daten: {
@@ -68,6 +76,13 @@ test('Foto: Einträge kommen im Format des Charakters zurück', async () => {
 	assert.deepEqual(daten, {
 		zauber: [{ name: 'Nebelglocke', grad: 2, konzentration: true, zeit: '1 Aktion', reichweite: '18 m', kurz: 'Erfundener Testzauber.' }],
 		merkmale: [{ name: 'Teststolz', text: 'Erfundenes Merkmal.' }],
+		gegenstaende: [
+			{
+				name: 'Testhandschuh', einstimmung: true, notiz: 'Erfunden.', seltenheit: 'selten',
+				wirkung: { rk: 1, fertigkeiten: { Athletik: 2 }, vorteil: ['Heimlichkeit'], attribute: { STR: 19 } }
+			},
+			{ name: 'Testlöffel' }
+		],
 		unsicher: ['Teststolz']
 	} satisfies Fund);
 	assert.equal(gesendet?.koerper.model, 'claude-haiku-5-5');
@@ -134,9 +149,10 @@ test('Foto: Fehler der KI werden verständlich, der Schlüssel bleibt geheim', a
 });
 
 test('Fund: unmögliche Einträge fallen weg', () => {
-	const f = leseFund({ zauber: [{ name: 'A', grad: 12 }, { name: 'B', grad: 0 }], merkmale: [{ name: '', text: 'x' }, { name: 'C' }], unsicher: [] });
+	const f = leseFund({ zauber: [{ name: 'A', grad: 12 }, { name: 'B', grad: 0 }], merkmale: [{ name: '', text: 'x' }, { name: 'C' }], gegenstaende: [{ name: 'D', wirkung: { attribute: { STR: 99 } } }, { name: 'E', wirkung: { vorteil: [] } }], unsicher: [] });
 	assert.deepEqual(f.zauber, [{ name: 'B', grad: 0 }]);
 	assert.deepEqual(f.merkmale, [{ name: 'C', text: '' }]);
+	assert.deepEqual(f.gegenstaende, [{ name: 'E' }]);
 });
 
 test('Übernehmen: Neues kommt dazu, Gleichnamiges wird ersetzt und behält Name und Kosten', () => {
@@ -145,7 +161,7 @@ test('Übernehmen: Neues kommt dazu, Gleichnamiges wird ersetzt und behält Name
 		zauber: { attribut: 'INT', liste: [{ name: 'Nebel-Glocke', grad: 1, kostet: 'Glocke' }, { name: 'Anderer', grad: 0 }] }
 	});
 	const vorher = structuredClone(c);
-	const neu = uebernimmFund(c, { zauber: [{ name: 'Nebelglocke', grad: 2, kurz: 'neu' }, { name: 'Dritter', grad: 3 }], merkmale: [{ name: 'Teststolz', text: 'x' }] });
+	const neu = uebernimmFund(c, { zauber: [{ name: 'Nebelglocke', grad: 2, kurz: 'neu' }, { name: 'Dritter', grad: 3 }], merkmale: [{ name: 'Teststolz', text: 'x' }], gegenstaende: [] });
 	assert.deepEqual(c, vorher);
 	assert.equal(neu.zauber?.attribut, 'INT');
 	assert.deepEqual(neu.zauber?.liste, [
@@ -154,12 +170,25 @@ test('Übernehmen: Neues kommt dazu, Gleichnamiges wird ersetzt und behält Name
 		{ name: 'Dritter', grad: 3 }
 	]);
 	assert.equal(neu.merkmale?.at(-1)?.name, 'Teststolz');
-	assert.equal(uebernimmFund(c, { zauber: [], merkmale: [] }).zauber, c.zauber);
+	assert.equal(uebernimmFund(c, { zauber: [], merkmale: [], gegenstaende: [] }).zauber, c.zauber);
 });
 
 test('Auswahl: leere Felder fallen weg, ohne Namen geht es nicht', () => {
 	const c = lade('beispiele/mira.json');
-	const p = pruefeAuswahl(c, { zauber: [{ name: ' Nebelglocke ', grad: 2, zeit: '', ritual: false }], merkmale: [] });
-	assert.deepEqual(p, { ok: true, auswahl: { zauber: [{ name: 'Nebelglocke', grad: 2 }], merkmale: [] } });
-	assert.equal(pruefeAuswahl(c, { zauber: [], merkmale: [{ name: ' ', text: 'x' }] }).ok, false);
+	const p = pruefeAuswahl(c, { zauber: [{ name: ' Nebelglocke ', grad: 2, zeit: '', ritual: false }], merkmale: [], gegenstaende: [] });
+	assert.deepEqual(p, { ok: true, auswahl: { zauber: [{ name: 'Nebelglocke', grad: 2 }], merkmale: [], gegenstaende: [] } });
+	assert.equal(pruefeAuswahl(c, { zauber: [], merkmale: [{ name: ' ', text: 'x' }], gegenstaende: [] }).ok, false);
+});
+
+test('Gegenstände: angelegt und Menge bleiben, Zusätze in Klammern unterscheiden', () => {
+	const c = lade('beispiele/mira.json', { ausruestung: [{ name: 'Testhandschuh', menge: 2, angelegt: true }, { name: 'Trank (klein)' }] });
+	const auswahl = { zauber: [], merkmale: [], gegenstaende: [{ name: 'Testhandschuh', wirkung: { rk: 1 } }, { name: 'Trank (groß)' }] };
+	assert.deepEqual(uebernimmFund(c, auswahl).ausruestung, [
+		{ name: 'Testhandschuh', menge: 2, angelegt: true, wirkung: { rk: 1 } },
+		{ name: 'Trank (klein)' },
+		{ name: 'Trank (groß)' }
+	]);
+	const p = pruefeAuswahl(c, { ...auswahl, gegenstaende: [{ name: 'Neu', wirkung: { rk: 'viel' as unknown as number } }] });
+	assert.ok(!p.ok);
+	assert.match(p.fehler[0], /^Ausrüstung, 3\. Eintrag, Wirkung, RK: /);
 });

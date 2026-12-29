@@ -129,7 +129,8 @@ const NAMEN: Record<string, string> = {
 	wirkung: 'Wirkung', rettungswuerfe: 'Rettungswürfe', initiative: 'Initiative', zauberSg: 'Zauber-SG', zauberangriff: 'Zauberangriff',
 	fertigkeiten: 'Fertigkeiten'
 };
-const lesbar = (fehler: string) => {
+/** „tp, max: fehlt“ → „TP: fehlt“ */
+export const lesbar = (fehler: string) => {
 	const [pfad, ...rest] = fehler.split(': ');
 	return `${pfad.split(', ').map((p) => (Object.hasOwn(NAMEN, p) ? NAMEN[p] : p)).join(', ').replace('TP, Anzahl', 'TP')}: ${rest.join(': ')}`;
 };

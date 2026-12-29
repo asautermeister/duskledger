@@ -1,12 +1,12 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
-import { ATTRIBUTE } from '#lib/charakter.ts';
+import { ATTRIBUTE, FERTIGKEIT_NAMEN, SELTENHEITEN } from '#lib/charakter.ts';
 import { leseFund, type Fund } from '#lib/foto.ts';
 import { FOTO_TYP } from '#lib/schnittstelle.ts';
 
 /**
- * Liest Zauber und Merkmale von einem Foto einer Buchseite, über die Claude API. Optional: Ohne ANTHROPIC_API_KEY
+ * Liest Zauber, Merkmale und Gegenstände von einem Foto einer Buchseite, über die Claude API. Optional: Ohne ANTHROPIC_API_KEY
  * gibt es die Funktion nicht. Das Foto wird nur weitergereicht und nirgends gespeichert.
  */
 export class FotoFehler extends Error {
@@ -39,6 +39,22 @@ const antwortSchema = z.object({
 		})
 	),
 	merkmale: z.array(z.object({ name: z.string(), text: z.string(), quelle: z.string() })),
+	gegenstaende: z.array(
+		z.object({
+			name: z.string(),
+			seltenheit: z.enum([...SELTENHEITEN, 'keine Angabe']),
+			einstimmung: z.boolean().describe('braucht Einstimmung'),
+			rk: z.int().describe('dauerhafter Bonus, 0 wenn keiner'),
+			rettungswuerfe: z.int().describe('dauerhafter Bonus auf alle Rettungswürfe, 0 wenn keiner'),
+			initiative: z.int().describe('dauerhafter Bonus, 0 wenn keiner'),
+			zauberSg: z.int().describe('dauerhafter Bonus, 0 wenn keiner'),
+			zauberangriff: z.int().describe('dauerhafter Bonus, 0 wenn keiner'),
+			fertigkeiten: z.array(z.object({ fertigkeit: z.enum(FERTIGKEIT_NAMEN), bonus: z.int() })),
+			vorteil: z.array(z.enum(FERTIGKEIT_NAMEN)).describe('Fertigkeiten, auf die er Vorteil gibt'),
+			attribute: z.array(z.object({ attribut: z.enum(ATTRIBUTE), mindestens: z.int() })).describe('hebt ein Attribut auf diesen Wert an'),
+			notiz: z.string()
+		})
+	),
 	unsicher: z.array(z.string()).describe('Namen von Einträgen, die abgeschnitten oder schlecht lesbar sind')
 });
 
@@ -46,8 +62,10 @@ const ANWEISUNG = `Du liest ein Foto aus einem Regelbuch für D&D 5e und trägst
 
 - „zauber“: jeder Zauber mit eigener Beschreibung auf der Seite. Eine bloße Liste von Zaubernamen zählt nicht.
 - „merkmale“: Klassen- und Volksmerkmale, Talente und Ähnliches.
-- Magische und gewöhnliche Gegenstände, Monster, Fließtext und Tabellen ohne Merkmal lässt du weg.
-- „kurz“ und „text“: ein bis drei Sätze in eigenen Worten, nicht abgeschrieben. Alles, was man am Spieltisch braucht, muss stimmen: Würfel, Zahlen, Dauer, Wirkung bei gelungenem Rettungswurf, Steigerung auf höheren Graden.
+- „gegenstaende“: magische und andere Gegenstände mit eigener Beschreibung. Preislisten zählen nicht. Gibt es einen Gegenstand in mehreren Stärken, etwa +1 bis +3, wird jede ein eigener Eintrag mit der Stärke im Namen.
+- Die Zahlen eines Gegenstands und „vorteil“ sind nur für das, was dauerhaft gilt, solange man ihn trägt. Gilt etwas nur manchmal, mit Ladungen, nur gegen bestimmte Gegner oder nur für einzelne Rettungswürfe, gehört es in „notiz“. Auch Schaden, Angriffsbonus und die Grund-RK einer Rüstung stehen nur dort.
+- Monster, Fließtext und Tabellen ohne Merkmal lässt du weg.
+- „kurz“, „text“ und „notiz“: ein bis drei Sätze in eigenen Worten, nicht abgeschrieben. Alles, was man am Spieltisch braucht, muss stimmen: Würfel, Zahlen, Dauer, Wirkung bei gelungenem Rettungswurf, Steigerung auf höheren Graden, Ladungen und wie sie zurückkommen.
 - Alles auf Deutsch. Bei englischen Büchern nimmst du den üblichen deutschen Namen und rechnest Fuß in Meter um (5 Fuß = 1,5 m).
 - Würfel schreibst du so: 1W8+3.
 - „quelle“: Buch und Seite, nur wenn es auf dem Foto steht. Bei Merkmalen stattdessen die Klasse, das Volk oder „Talent“, wenn erkennbar.
@@ -94,7 +112,28 @@ export async function leseFoto(bild: Buffer): Promise<Fund> {
 		console.error(`Foto lesen: unbrauchbare Antwort (${antwort.stop_reason})`);
 		throw new FotoFehler('Die Antwort der KI war unbrauchbar. Bitte probiere es noch einmal.');
 	}
-	return leseFund({ ...p.data, zauber: p.data.zauber.map(({ rettung, ...z }) => (rettung === 'keiner' ? z : { ...z, rettung })) });
+	return leseFund({
+		...p.data,
+		zauber: p.data.zauber.map(({ rettung, ...z }) => (rettung === 'keiner' ? z : { ...z, rettung })),
+		gegenstaende: p.data.gegenstaende.map(alsGegenstand)
+	});
+}
+
+/** Ob er angelegt und eingestimmt ist, entscheidet der Spieler, sonst änderten sich seine Werte unbemerkt */
+function alsGegenstand(g: z.output<typeof antwortSchema>['gegenstaende'][number]) {
+	const { name, seltenheit, einstimmung, notiz, fertigkeiten, vorteil, attribute, ...zahlen } = g;
+	return {
+		name,
+		einstimmung,
+		notiz,
+		...(seltenheit !== 'keine Angabe' && { seltenheit }),
+		wirkung: {
+			...Object.fromEntries(Object.entries(zahlen).filter(([, n]) => n !== 0)),
+			fertigkeiten: Object.fromEntries(fertigkeiten.filter((f) => f.bonus !== 0).map((f) => [f.fertigkeit, f.bonus])),
+			vorteil: [...new Set(vorteil)],
+			attribute: Object.fromEntries(attribute.map((a) => [a.attribut, a.mindestens]))
+		}
+	};
 }
 
 /** Einzelheiten gehören ins Log, damit der Admin den Grund findet. Der Schlüssel steht in keiner dieser Meldungen. */
