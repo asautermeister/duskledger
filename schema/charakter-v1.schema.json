@@ -90,7 +90,7 @@
     "persoenlichkeit": { "type": "object", "additionalProperties": false, "properties": { "wesen": { "type": "string" }, "ideal": { "type": "string" }, "bindung": { "type": "string" }, "schwaeche": { "type": "string" } } },
     "aussehen": { "type": "string" },
     "geschichte": { "type": "object", "required": ["text"], "additionalProperties": false, "properties": { "text": { "type": "string" }, "fuerGm": { "type": "boolean", "default": false } } },
-    "notizen": { "type": "array", "items": { "type": "object", "required": ["titel", "text"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "titel": { "type": "string" }, "text": { "type": "string" }, "datum": { "type": "string" }, "fuerGm": { "type": "boolean", "default": false } } } },
+    "notizen": { "type": "array", "items": { "type": "object", "required": ["titel", "text"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "titel": { "type": "string" }, "text": { "type": "string" }, "datum": { "type": "string" }, "fuerGm": { "type": "boolean", "default": false }, "striche": { "description": "Handschrift aus der App. Im Chat weglassen.", "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" } } } } },
     "portrait": { "type": "string", "pattern": "^data:image/(jpeg|png|webp);base64," },
     "stand": { "description": "Spielstand. Fehlt er, gilt alles als voll.", "type": "object", "additionalProperties": false, "properties": {
       "tp": { "type": "integer" }, "tpTemporaer": { "type": "integer" },

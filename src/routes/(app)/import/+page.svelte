@@ -4,12 +4,12 @@
 	import { leseCharakter } from '#lib/charakter.ts';
 	import { geraet } from '#lib/geraet.svelte.ts';
 	import { aktualisiere, entfaellt, klassenText } from '#lib/import.ts';
-	import { MAX_BYTES } from '#lib/schnittstelle.ts';
+	import { groesse, MAX_BYTES } from '#lib/schnittstelle.ts';
 
 	let text = $state('');
 	let p = $derived(text.trim() ? leseCharakter(text) : null);
 	// Der Server nimmt nichts Größeres an, etwas Luft bleibt für neue Notizen
-	let zuGross = $derived(p?.ok === true && new Blob([JSON.stringify(p.charakter)]).size > MAX_BYTES * 0.9);
+	let zuGross = $derived(p?.ok === true && groesse(p.charakter) > MAX_BYTES * 0.9);
 	let gleicherName = $derived(p?.ok ? geraet.charaktere.find(({ c }) => c.name === p.charakter.name)?.id : undefined);
 	/** '' = neu anlegen, sonst dieser Charakter. Vorschlag: der, von dem man kommt, oder der mit demselben Namen */
 	let ziel = $derived(page.url.searchParams.get('fuer') ?? gleicherName ?? '');

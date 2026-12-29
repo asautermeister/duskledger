@@ -1,3 +1,4 @@
+import { gleich } from './abgleich.ts';
 import type { Charakter } from './charakter.ts';
 import { leseStand } from './spielstand.ts';
 
@@ -5,8 +6,14 @@ type Notiz = NonNullable<Charakter['notizen']>[number];
 
 /** Notizen aus dem Import: gleiche Kennung ersetzt, inhaltlich gleiche ohne Kennung nicht doppeln, Rest dazu */
 function vereineNotizen(alt: Notiz[], neu: Notiz[]): Notiz[] {
-	const ersetzt = alt.map((a) => neu.find((n) => n.id !== undefined && n.id === a.id) ?? a);
-	const dazu = neu.filter((n) => !ersetzt.includes(n) && !(n.id === undefined && alt.some((a) => a.titel === n.titel && a.text === n.text)));
+	const gehoert = (a: Notiz, n: Notiz) => n.id !== undefined && n.id === a.id;
+	const ersetzt = alt.map((a) => {
+		const n = neu.find((x) => gehoert(a, x));
+		// Der Chat lässt Handschrift weg, sie bleibt dann
+		return n && a.striche && !n.striche ? { ...n, striche: a.striche } : (n ?? a);
+	});
+	const doppelt = (a: Notiz, n: Notiz) => a.titel === n.titel && a.text === n.text && (!n.striche || gleich(a.striche, n.striche));
+	const dazu = neu.filter((n) => !alt.some((a) => gehoert(a, n) || (n.id === undefined && doppelt(a, n))));
 	return [...ersetzt, ...dazu];
 }
 

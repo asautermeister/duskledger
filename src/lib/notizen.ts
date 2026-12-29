@@ -1,9 +1,11 @@
 import type { Charakter } from './charakter.ts';
+import { wendeAn, type Strichaenderung } from './stift.ts';
 
 /** Notizen eines Charakters ändern. Reine Funktionen, Fehlendes heißt immer: privat. */
 
 export type Notiz = NonNullable<Charakter['notizen']>[number];
-export type NotizTeil = Partial<Omit<Notiz, 'id'>>;
+export type NotizTeil = Partial<Omit<Notiz, 'id' | 'striche'>>;
+type Inhalt = Pick<Notiz, 'titel' | 'text' | 'striche'>;
 
 const zwei = (n: number) => String(n).padStart(2, '0');
 /** Kalendertag am Gerät. `toISOString` läge abends um einen Tag daneben. */
@@ -15,12 +17,12 @@ export function datumText(datum: string | undefined): string {
 	return m ? `${Number(m[3])}.${Number(m[2])}.${m[1]}` : (datum ?? '');
 }
 
-export const istLeer = (n: Pick<Notiz, 'titel' | 'text'>) => !n.titel.trim() && !n.text.trim();
+export const istLeer = (n: Inhalt) => !n.titel.trim() && !n.text.trim() && !n.striche?.length;
 
 /** Ohne Titel steht die erste Zeile da */
-export function ueberschrift(n: Pick<Notiz, 'titel' | 'text'>): string {
+export function ueberschrift(n: Inhalt): string {
 	const erste = n.titel.trim() || (n.text.trim().split('\n')[0] ?? '');
-	return erste.length > 60 ? `${erste.slice(0, 59).trimEnd()}…` : erste || 'Leere Notiz';
+	return erste.length > 60 ? `${erste.slice(0, 59).trimEnd()}…` : erste || (n.striche?.length ? 'Handschrift' : 'Leere Notiz');
 }
 
 /** Neueste zuerst, am selben Tag die zuletzt angelegte. Ohne Datum steht am Ende. */
@@ -34,10 +36,16 @@ export const sortiere = (notizen: readonly Notiz[]): Notiz[] =>
  * Nur die genannten Felder ändern, damit andere Geräte ihre Änderungen behalten. Gibt es die Notiz nicht (mehr),
  * wird sie angelegt: Beim Schreiben darf nichts verloren gehen.
  */
-export function schreibeNotiz(c: Charakter, id: string, teil: NotizTeil, ersatz: Notiz): Charakter {
+export function schreibeNotiz(c: Charakter, id: string, teil: NotizTeil, ersatz: Notiz, striche: Strichaenderung = new Map()): Charakter {
+	const aendere = (n: Notiz): Notiz => {
+		const neu = { ...n, ...teil, id };
+		if (striche.size) neu.striche = wendeAn(n.striche, striche);
+		if (!neu.striche) delete neu.striche;
+		return neu;
+	};
 	const alle = c.notizen ?? [];
 	const da = alle.some((n) => n.id === id);
-	return { ...c, notizen: da ? alle.map((n) => (n.id === id ? { ...n, ...teil } : n)) : [...alle, { ...ersatz, ...teil, id }] };
+	return { ...c, notizen: da ? alle.map((n) => (n.id === id ? aendere(n) : n)) : [...alle, aendere(ersatz)] };
 }
 
 export function loescheNotiz(c: Charakter, id: string): Charakter {

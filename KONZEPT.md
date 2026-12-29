@@ -68,7 +68,7 @@ nicht würfelt.
   „Zurücknehmen“ Schritt für Schritt zurück, solange kein anderes Gerät den Spielstand geändert hat (fehlt im Entwurf).
 - **Zauber:** nach Grad, „Wirken“ zieht Platz oder Ressource ab und setzt Konzentration; höheren Platz wählbar (aufklappen)
 - **Werte:** Attribute, Rettungswürfe, alle Fertigkeiten
-- **Notizen:** Text, Titel, Datum, Freigabe für den GM. Oben steht immer ein leeres Blatt, gespeichert wird beim Schreiben
+- **Notizen:** Text oder Handschrift, Titel, Datum, Freigabe für den GM. Oben steht immer ein leeres Blatt, gespeichert wird beim Schreiben
 - **Mehr** (fehlt im Entwurf): Ausrüstung, Münzen, Merkmale, Geschichte, Persönlichkeit
 - **Gegenstände:** in „Mehr“ hinzufügen, ändern, entfernen, anlegen und einstimmen. Ihre Wirkung (RK, Rettungswürfe, Fertigkeiten,
   Vorteil, Attribute, Zauber) rechnet der Bogen ein, „Werte“ nennt, woher sie kommt. Beim Hinzufügen lässt sich ein Gegenstand
@@ -89,7 +89,12 @@ nicht würfelt.
 ### Handschrift
 - Text: iPadOS „Kritzeln“ wandelt Handschrift in jedem normalen Textfeld um, Deutsch seit 14.5. Dafür normale,
   ausreichend große `<textarea>` verwenden. Vom Nutzer noch nicht mit eigenen Namen getestet.
-- Stiftseiten (Version 2): Pointer Events, als Striche speichern, Druckstärke, Handballen ignorieren
+- Stiftseiten: „Stift“ statt „Text“ über dem Notizblatt, je Gerät gemerkt. Die Seite wächst beim Schreiben, der Radierer nimmt ganze
+  Striche weg, „Zurück“ den letzten Schritt. Nur der Stift zeichnet, Finger und Handballen schieben die Seite. Ohne Stift
+  hilft „Auch mit dem Finger zeichnen“. Freigabe für den GM wie bei Text
+  - Striche liegen als kurze Texte in der Notiz (`striche`, siehe `src/lib/stift.ts`), etwa 40 Zeichen je Strich. Zwei Geräte führen sie Strich
+    für Strich zusammen
+  - Alles zählt zu den 2 MB je Charakter. Kurz davor lässt sich nichts mehr zeichnen, und die Seite sagt, was zu tun ist
 - Nachträgliche Erkennung gespeicherter Seiten: bewusst nicht geplant
 
 ## Technik
@@ -112,7 +117,7 @@ Der Charakter ist **ein JSON-Dokument** im Format `charakter-v1`, samt Spielstan
   der Browser führt Basis, lokalen und Server-Stand feldweise zusammen (Notizen nach `id`) und sendet erneut.
   Bei echtem Konflikt im selben Feld gewinnt die lokale Eingabe.
   Umgesetzt in `src/lib/abgleich.ts`:
-  - Zauberplätze zählen je Grad, Listen je Eintrag (nach Name), Todeswürfe und Klassen als Ganzes.
+  - Zauberplätze zählen je Grad, Listen je Eintrag (nach Name, Handschrift je Strich), Todeswürfe und Klassen als Ganzes.
   - TP werden nicht verrechnet: Ändern zwei Geräte sie offline, gilt das zuletzt abgeglichene.
   - Bearbeiten geht vor Löschen, bei Notizen wie beim ganzen Charakter. Freigabe für den GM: im Zweifel privat.
   - Jede Notiz bekommt beim Anlegen und Importieren eine Kennung.
@@ -165,7 +170,7 @@ schreibgeschütztem Dateisystem. Der Image-Workflow der Rezeptkiste läuft nur i
 ## Etappen
 1. **Version 1:** Konten, Rollen, Runden, Bogen mit Bearbeiten, Import/Export, Textnotizen mit Freigabe,
    Offline-Betrieb, Backup, Docker
-2. **Version 2:** Stiftseiten, Regel-Nachschlagewerk aus dem SRD (Zauber, Zustände, Kampfregeln, Klassen, Ausrüstung und magische Gegenstände stehen, weitere Bereiche offen)
+2. **Version 2:** Stiftseiten (stehen), Regel-Nachschlagewerk aus dem SRD (Zauber, Zustände, Kampfregeln, Klassen, Ausrüstung und magische Gegenstände stehen, weitere Bereiche offen)
 3. **Später:** Hilfe beim Stufenaufstieg, optional Würfeln, weitere Farbthemes zur Auswahl (Idee: schillerndes „Opal“)
 
 ## Offen
