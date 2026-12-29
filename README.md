@@ -27,6 +27,7 @@ führen, auf Handy und iPad. Fällt das WLAN aus, geht es einfach weiter. Gewür
   durchsuchbar und direkt aus dem Bogen.
 - **Aus dem Buch übernehmen (wahlfrei):** Seite fotografieren, Zauber und Merkmale prüfen, fertig. Braucht einen eigenen
   [API-Schlüssel für Claude](docs/installation.md#buchseiten-fotografieren), ohne ihn fehlt nur diese Funktion.
+- **Aufsteigen:** Die App zeigt, was auf der nächsten Stufe dazukommt: TP, Trefferwürfel, Zauberplätze und Merkmale aus dem SRD.
 - **Mitschreiben:** Notizen speichern von selbst. Auf dem iPad stehen sie quer neben dem Bogen, mit großen Feldern
   für den Stift.
 - **Runden:** GMs laden ihre Spieler per Link ein, sehen TP, Konzentration und Zustände aller Charaktere und lesen in
