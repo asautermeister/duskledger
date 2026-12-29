@@ -67,6 +67,20 @@ export const gegenstandSchema = z.strictObject({
 		.optional(),
 	notiz: text.optional()
 });
+export const zauberSchema = z.strictObject({
+	name: text,
+	grad: zahl.min(0).max(9),
+	konzentration: janein.optional(),
+	ritual: janein.optional(),
+	zeit: text.optional(),
+	reichweite: text.optional(),
+	rettung: attribut.optional(),
+	schaden: text.optional(),
+	kurz: text.optional(),
+	kostet: text.optional(),
+	quelle: text.optional()
+});
+export const merkmalSchema = z.strictObject({ name: text, text, quelle: text.optional() });
 
 export const charakterSchema = z.strictObject({
 	format: z.literal('charakter-v1'),
@@ -121,26 +135,10 @@ export const charakterSchema = z.strictObject({
 			attribut: attribut.optional(),
 			plaetze: z.array(zahl.min(0)).max(9).optional(),
 			paktplaetze: z.strictObject({ grad: zahl, anzahl: zahl }).optional(),
-			liste: z
-				.array(
-					z.strictObject({
-						name: text,
-						grad: zahl.min(0).max(9),
-						konzentration: janein.optional(),
-						ritual: janein.optional(),
-						zeit: text.optional(),
-						reichweite: text.optional(),
-						rettung: attribut.optional(),
-						schaden: text.optional(),
-						kurz: text.optional(),
-						kostet: text.optional(),
-						quelle: text.optional()
-					})
-				)
-				.optional()
+			liste: z.array(zauberSchema).optional()
 		})
 		.optional(),
-	merkmale: z.array(z.strictObject({ name: text, text, quelle: text.optional() })).optional(),
+	merkmale: z.array(merkmalSchema).optional(),
 	ausruestung: z.array(gegenstandSchema).optional(),
 	muenzen: z.strictObject(ausSchluesseln(['PM', 'GM', 'EM', 'SM', 'KM'], zahl.optional())).optional(),
 	sprachen: z.array(text).optional(),

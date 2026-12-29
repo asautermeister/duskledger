@@ -68,6 +68,9 @@
 				{#if BEARBEITEN[gezeigt]}
 					<a class="knopf bearbeiten" href="/charakter/{params.id}/bearbeiten#{gezeigt}">{BEARBEITEN[gezeigt]}</a>
 				{/if}
+				{#if geraet.konto?.foto && (gezeigt === 'zauber' || gezeigt === 'mehr')}
+					<a class="knopf bearbeiten" href="/charakter/{params.id}/foto">Aus Buchseite hinzufügen</a>
+				{/if}
 			</div>
 			<div class="fuss">
 				{#if gezeigt === 'kampf' || gezeigt === 'zauber'}<Zuletzt {bogen} />{/if}

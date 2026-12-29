@@ -87,6 +87,21 @@ aus `OIDC_ISSUER` erreichen. Klappt etwas nicht, steht der Grund in `docker comp
 Wechselt die Adresse von Pocket ID, gelten die Verknüpfungen nicht mehr. Dann mit dem Passwort anmelden und neu
 verknüpfen.
 
+## Buchseiten fotografieren
+
+Optional. Die App liest Zauber und Merkmale von einem Foto, über die Claude API von Anthropic. Ohne Schlüssel fehlt der
+Knopf, alles andere bleibt gleich.
+
+1. Unter <https://platform.claude.com> ein Konto anlegen, Guthaben kaufen und einen API-Schlüssel erstellen. Ein Claude-Abo
+   reicht dafür nicht. Dort am besten auch ein Ausgabenlimit setzen, denn alle Konten der App nutzen diesen Schlüssel.
+2. `ANTHROPIC_API_KEY` in `.env` eintragen, dann `docker compose up -d`.
+3. Im Bogen unter *Zauber* oder *Mehr* auf *Aus Buchseite hinzufügen* tippen.
+
+Voreingestellt ist `claude-haiku-5-5`, geschätzt unter einem Cent je Seite. Liest es zu ungenau, trägt man bei `FOTO_MODELL` ein
+stärkeres Modell ein, zum Beispiel `claude-opus-5-6` (geschätzt 5 bis 10 Cent). [Aktuelle Preise](https://platform.claude.com/docs/en/about-claude/pricing).
+
+Je Konto gehen 30 Fotos in 15 Minuten. Klappt etwas nicht, steht der Grund in `docker compose logs app`.
+
 ## Admin-Passwort vergessen
 
 `ADMIN_RESET=1` in `.env` setzen, `docker compose up -d`, den Link aus `docker compose logs app` öffnen, die Zeile

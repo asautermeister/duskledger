@@ -13,6 +13,7 @@
 	import Feld from './Feld.svelte';
 	import GegenstandFelder from './GegenstandFelder.svelte';
 	import PortraitFeld from './PortraitFeld.svelte';
+	import ZauberFelder from './ZauberFelder.svelte';
 
 	/** `speichere` gibt die Adresse zurück, zu der es danach geht, oder einen Fehler */
 	type Props = { c: Charakter; vorher?: Charakter; zurueck: string; speichere: (c: Charakter) => Promise<{ ziel: string } | { fehler: string }> };
@@ -68,7 +69,6 @@
 
 	const attribute = ATTRIBUTE.map((a) => [a, a] as const);
 	const fertigkeiten = FERTIGKEIT_NAMEN.toSorted((a, b) => a.localeCompare(b, 'de'));
-	const grade = Array.from({ length: 10 }, (_, i) => [i, i ? `Grad ${i}` : 'Zaubertrick'] as const);
 	const wuerfel = ([6, 8, 10, 12] as const).map((w) => [w, `W${w}`] as const);
 	let ressourcen = $derived([...new Set(e.ressourcen.map((r) => r.name).filter(Boolean))].map((n) => [n, n] as const));
 </script>
@@ -201,17 +201,7 @@
 			neu={(): (typeof e.zauber.liste)[number] => ({ name: '', grad: 0 })}
 		>
 			{#snippet felder(z)}
-				<div class="breit"><Feld label="Name" bind:value={z.name} /></div>
-				<Auswahl label="Grad" bind:value={z.grad} optionen={grade} />
-				<Feld label="Zeit" platzhalter="1 Aktion" bind:value={z.zeit} />
-				<Feld label="Reichweite" bind:value={z.reichweite} />
-				<Auswahl label="Rettungswurf" bind:value={z.rettung} leer="keiner" optionen={attribute} />
-				<Feld label="Schaden" platzhalter="3W6" bind:value={z.schaden} />
-				<Auswahl label="Kostet statt Zauberplatz" bind:value={z.kostet} leer="nichts" optionen={ressourcen} />
-				<Feld label="Quelle" bind:value={z.quelle} />
-				<Haken label="Konzentration" bind:checked={z.konzentration} />
-				<Haken label="Ritual" bind:checked={z.ritual} />
-				<div class="breit"><Feld label="Kurz beschrieben" art="lang" bind:value={z.kurz} /></div>
+				<ZauberFelder {z} {ressourcen} />
 			{/snippet}
 		</Eintraege>
 	</details>
