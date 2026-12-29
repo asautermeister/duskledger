@@ -26,7 +26,7 @@
 
 <div class="uebersicht">
 	{#each frisch.wert.charaktere as c (c.id)}
-		<a href="/runden/{id}/{c.id}">
+		<a href="/runden/{id}/{c.id}" data-klasse={c.klasse}>
 			<Portrait c={{ name: c.name, portrait: portraits[c.id] }} />
 			<div class="wer">
 				<strong>{c.name}</strong>
@@ -74,6 +74,7 @@
 		color: var(--pergament);
 		text-decoration: none;
 		background: var(--violett);
+		border-left: 4px solid var(--klasse);
 		border-radius: 0.75rem;
 	}
 	.wer {
