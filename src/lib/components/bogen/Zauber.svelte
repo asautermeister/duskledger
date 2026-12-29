@@ -187,7 +187,7 @@
 		background: var(--lila-hell);
 		border-color: var(--lila-hell);
 	}
-	@media (min-width: 56rem) {
+	@container bogen (min-width: 50rem) {
 		.gruppen {
 			columns: 2;
 			column-gap: 2rem;

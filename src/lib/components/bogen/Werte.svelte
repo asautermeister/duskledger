@@ -106,7 +106,7 @@
 		font-size: 1.15rem;
 		font-weight: 600;
 	}
-	@media (min-width: 56rem) {
+	@container bogen (min-width: 50rem) {
 		.werte {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			column-gap: 2rem;
