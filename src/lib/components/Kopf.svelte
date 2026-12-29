@@ -10,6 +10,7 @@
 	{@render children?.()}
 	<!-- Ganz neu laden: Offline zeigt der Service Worker dann seinen Hinweis statt eines Fehlers -->
 	<nav data-sveltekit-reload>
+		<a class="runden" href="/runden">Runden</a>
 		{#if rolle === 'admin'}<a href="/verwaltung">Verwaltung</a>{/if}
 		<a href="/profil">Profil</a>
 	</nav>
@@ -34,6 +35,12 @@
 		min-height: 52px;
 		color: var(--pergament);
 		text-decoration: none;
+	}
+	/* Auf dem Handy ist kein Platz, dort steht der Link unter den Charakteren */
+	@media (max-width: 40rem) {
+		.runden {
+			display: none;
+		}
 	}
 	.marke {
 		font: 600 clamp(1.05rem, 4.4vw, 1.25rem)/1 var(--schrift-titel);

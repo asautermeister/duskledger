@@ -4,7 +4,8 @@
 	import Haken from '#lib/components/Haken.svelte';
 	import { heile, leseStand, schaden, setzeTemporaereTp, stabilisiere, todeswurf } from '#lib/spielstand.ts';
 
-	let { bogen, c }: { bogen: Bogen; c: Charakter } = $props();
+	/** Ohne `bogen` nur zum Lesen */
+	let { bogen, c }: { bogen?: Bogen; c: Charakter } = $props();
 
 	let s = $derived(leseStand(c));
 	let eingabe = $state('');
@@ -19,9 +20,9 @@
 		const krit = kritisch;
 		eingabe = '';
 		kritisch = false;
-		if (art === 'schaden') await bogen.tue(`${n} Schaden`, (c) => schaden(c, n, krit));
-		else if (art === 'heilung') await bogen.tue(`${n} geheilt`, (c) => heile(c, n));
-		else await bogen.tue(`Temporäre TP auf ${n} gesetzt`, (c) => setzeTemporaereTp(c, n));
+		if (art === 'schaden') await bogen?.tue(`${n} Schaden`, (c) => schaden(c, n, krit));
+		else if (art === 'heilung') await bogen?.tue(`${n} geheilt`, (c) => heile(c, n));
+		else await bogen?.tue(`Temporäre TP auf ${n} gesetzt`, (c) => setzeTemporaereTp(c, n));
 	}
 </script>
 
@@ -34,30 +35,34 @@
 		</p>
 	</div>
 	<div class="balken" aria-hidden="true"><div style:width="{(100 * s.tp) / c.tp.max}%"></div></div>
-	<div class="eingabe">
-		<button class="schaden" disabled={menge === null} onclick={() => trageEin('schaden')}>Schaden</button>
-		<!-- Textfeld statt Zahlenfeld, damit auch „Kritzeln“ mit dem Stift hineinschreiben kann -->
-		<input type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0" aria-label="Punkte" bind:value={eingabe} />
-		<button class="heilung" disabled={menge === null} onclick={() => trageEin('heilung')}>Heilung</button>
-	</div>
-	{#if menge !== null}
-		<button onclick={() => trageEin('temporaer')}>Als temporäre TP eintragen</button>
+	{#if bogen}
+		<div class="eingabe">
+			<button class="schaden" disabled={menge === null} onclick={() => trageEin('schaden')}>Schaden</button>
+			<!-- Textfeld statt Zahlenfeld, damit auch „Kritzeln“ mit dem Stift hineinschreiben kann -->
+			<input type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0" aria-label="Punkte" bind:value={eingabe} />
+			<button class="heilung" disabled={menge === null} onclick={() => trageEin('heilung')}>Heilung</button>
+		</div>
+		{#if menge !== null}
+			<button onclick={() => trageEin('temporaer')}>Als temporäre TP eintragen</button>
+		{/if}
 	{/if}
 
 	{#if s.lage !== 'wach'}<p class="fehler"><strong>{LAGE[s.lage]}</strong></p>{/if}
-	{#if s.lage === 'stirbt'}
+	{#if s.lage === 'stirbt' && !bogen}
+		<p>Todesrettung: {s.todeswuerfe.erfolge} von 3 Erfolgen, {s.todeswuerfe.fehlschlaege} von 3 Fehlschlägen</p>
+	{:else if s.lage === 'stirbt'}
 		<p>Todesrettung: W20 würfeln, ab 10 ein Erfolg.</p>
 		<div class="tod">
-			<button class="gut" onclick={() => bogen.tue('Todesrettung: Erfolg', (c) => todeswurf(c, 'erfolg'))}>Erfolg, {s.todeswuerfe.erfolge} von 3</button>
-			<button class="schlecht" onclick={() => bogen.tue('Todesrettung: Fehlschlag', (c) => todeswurf(c, 'fehlschlag'))}>
+			<button class="gut" onclick={() => bogen?.tue('Todesrettung: Erfolg', (c) => todeswurf(c, 'erfolg'))}>Erfolg, {s.todeswuerfe.erfolge} von 3</button>
+			<button class="schlecht" onclick={() => bogen?.tue('Todesrettung: Fehlschlag', (c) => todeswurf(c, 'fehlschlag'))}>
 				Fehlschlag, {s.todeswuerfe.fehlschlaege} von 3
 			</button>
-			<button onclick={() => bogen.tue('Todesrettung: 20 gewürfelt', (c) => todeswurf(c, 'zwanzig'))}>20 gewürfelt</button>
-			<button onclick={() => bogen.tue('Todesrettung: 1 gewürfelt', (c) => todeswurf(c, 'eins'))}>1 gewürfelt</button>
-			<button class="breit" onclick={() => bogen.tue('Stabilisiert', stabilisiere)}>Von anderen stabilisiert</button>
+			<button onclick={() => bogen?.tue('Todesrettung: 20 gewürfelt', (c) => todeswurf(c, 'zwanzig'))}>20 gewürfelt</button>
+			<button onclick={() => bogen?.tue('Todesrettung: 1 gewürfelt', (c) => todeswurf(c, 'eins'))}>1 gewürfelt</button>
+			<button class="breit" onclick={() => bogen?.tue('Stabilisiert', stabilisiere)}>Von anderen stabilisiert</button>
 		</div>
 	{/if}
-	{#if s.tp === 0 && s.lage !== 'tot'}
+	{#if bogen && s.tp === 0 && s.lage !== 'tot'}
 		<Haken label="Schaden durch kritischen Treffer" bind:checked={kritisch} />
 	{/if}
 </section>
