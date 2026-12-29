@@ -4,6 +4,7 @@
 	import Dialog from '#lib/components/Dialog.svelte';
 	import Eintraege from '#lib/components/maske/Eintraege.svelte';
 	import Feld from '#lib/components/maske/Feld.svelte';
+	import GegenstandFelder from '#lib/components/maske/GegenstandFelder.svelte';
 	import ZauberFelder from '#lib/components/maske/ZauberFelder.svelte';
 	import { gibtEsSchon, pruefeAuswahl, uebernimmFund, type Fund } from '#lib/foto.ts';
 	import { geraet } from '#lib/geraet.svelte.ts';
@@ -18,6 +19,7 @@
 
 	let zauber = $state<Fund['zauber']>([]);
 	let merkmale = $state<Fund['merkmale']>([]);
+	let gegenstaende = $state<Fund['gegenstaende']>([]);
 	let unsicher = $state.raw<string[]>([]);
 	let liest = $state(false);
 	let fehler = $state.raw<string[]>([]);
@@ -25,12 +27,13 @@
 	let fertig = false;
 	let wohin = $state<string>();
 
-	let anzahl = $derived(zauber.length + merkmale.length);
+	let anzahl = $derived(zauber.length + merkmale.length + gegenstaende.length);
 	let vorhanden = $derived([
 		...zauber.filter((z) => gibtEsSchon(c?.zauber?.liste, z.name)),
-		...merkmale.filter((m) => gibtEsSchon(c?.merkmale, m.name))
+		...merkmale.filter((m) => gibtEsSchon(c?.merkmale, m.name)),
+		...gegenstaende.filter((g) => gibtEsSchon(c?.ausruestung, g.name))
 	].map((e) => e.name));
-	let pruefen = $derived(unsicher.filter((n) => zauber.some((z) => z.name === n) || merkmale.some((m) => m.name === n)));
+	let pruefen = $derived(unsicher.filter((n) => [...zauber, ...merkmale, ...gegenstaende].some((e) => e.name === n)));
 
 	/** Höhere Auflösung verkleinert die KI ohnehin */
 	const KANTE = 2576;
@@ -83,9 +86,10 @@
 			const fund = daten as Fund;
 			zauber.push(...fund.zauber);
 			merkmale.push(...fund.merkmale);
+			gegenstaende.push(...fund.gegenstaende);
 			unsicher = [...unsicher, ...fund.unsicher];
-			const n = fund.zauber.length + fund.merkmale.length;
-			meldung = n ? `${n} ${n === 1 ? 'Eintrag' : 'Einträge'} gefunden.` : 'Auf diesem Foto war kein Zauber und kein Merkmal zu erkennen.';
+			const n = fund.zauber.length + fund.merkmale.length + fund.gegenstaende.length;
+			meldung = n ? `${n} ${n === 1 ? 'Eintrag' : 'Einträge'} gefunden.` : 'Auf diesem Foto war kein Zauber, kein Merkmal und kein Gegenstand zu erkennen.';
 		} finally {
 			liest = false;
 			feld.value = '';
@@ -94,7 +98,7 @@
 
 	async function uebernimm() {
 		if (!c) return;
-		const p = pruefeAuswahl(c, { zauber: $state.snapshot(zauber), merkmale: $state.snapshot(merkmale) });
+		const p = pruefeAuswahl(c, { zauber: $state.snapshot(zauber), merkmale: $state.snapshot(merkmale), gegenstaende: $state.snapshot(gegenstaende) as Fund['gegenstaende'] });
 		if (!p.ok) {
 			fehler = p.fehler;
 			return;
@@ -126,7 +130,7 @@
 
 	{#if geraet.konto?.foto}
 		<section class="karte">
-			<p>Fotografiere eine Seite mit Zaubern, Klassenmerkmalen oder Talenten. Du prüfst alles, bevor es zu {c.name} kommt.</p>
+			<p>Fotografiere eine Seite mit Zaubern, Merkmalen, Talenten oder Gegenständen. Du prüfst alles, bevor es zu {c.name} kommt.</p>
 			<label>
 				{anzahl ? 'Noch ein Foto' : 'Foto'}
 				<input type="file" accept="image/*" disabled={liest} onchange={waehle} />
@@ -158,6 +162,12 @@
 						<div class="breit"><Feld label="Text" art="lang" bind:value={m.text} /></div>
 					{/snippet}
 				</Eintraege>
+			{/if}
+			{#if gegenstaende.length}
+				<Eintraege titel="Gegenstände" einzahl="Gegenstand" bind:eintraege={gegenstaende} name={(g) => g.name}>
+					{#snippet felder(_, i)}<div class="breit"><GegenstandFelder bind:a={gegenstaende[i]} /></div>{/snippet}
+				</Eintraege>
+				<p class="leise">Die Wirkung zählt erst, wenn du einen Gegenstand anlegst und dich, falls nötig, darauf einstimmst.</p>
 			{/if}
 			{#if vorhanden.length}<p>{c.name} hat schon und wird aktualisiert: {vorhanden.join(', ')}</p>{/if}
 			<button class="haupt" disabled={liest} onclick={uebernimm}>{anzahl === 1 ? 'Übernehmen' : `${anzahl} Einträge übernehmen`}</button>
