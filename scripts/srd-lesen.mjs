@@ -1,4 +1,4 @@
-// Liest Zauber, Zustände und Ausrüstung aus dem deutschen SRD 5.1 (CC BY 4.0) nach src/lib/srd/.
+// Liest Zauber, Zustände, Ausrüstung und Kampfregeln aus dem deutschen SRD 5.1 (CC BY 4.0) nach src/lib/srd/.
 // Vorher: pdftohtml -xml -i SRD_CC_v5.1_DE.pdf srd   (Paket poppler-utils, Quelle in docs/regeln.md)
 // Aufruf: node scripts/srd-lesen.mjs srd.xml
 // Die englischen Namen stehen nicht im PDF und bleiben aus der vorhandenen zauber.json erhalten.
@@ -94,6 +94,9 @@ const TABELLEN = {
 			['77–84', 'Stämmiger Halbling'], ['85–88', 'Tiefling'], ['89–96', 'Waldelf'], ['97–100', 'Waldgnom']
 		]
 	],
+	Kreaturengröße: [
+		[['Größe', 'Bereich'], ['Winzig', '0,75 m x 0,75 m'], ['Klein', '1,5 m x 1,5 m'], ['Mittelgroß', '1,5 m x 1,5 m'], ['Groß', '3 m x 3 m'], ['Riesig', '4,5 m x 4,5 m'], ['Gigantisch', '6 m x 6 m (oder mehr)']]
+	],
 	Verwirrung: [
 		[
 			['W10', 'Verhalten'],
@@ -125,7 +128,7 @@ function bloecke(name, zs) {
 			aus.push({ titel: z.text, text: '' });
 		} else if (z.font === KOPF) {
 			const kopf = z.teile.filter((t) => t.font === KOPF).map((t) => t.text).join('').trim();
-			aus.push({ titel: kopf, text: z.text.slice(kopf.length).trim() });
+			aus.push({ titel: kopf.replace(/\s+/g, ' '), text: z.text.slice(kopf.length).trim() });
 		} else {
 			const neu = !letzter || letzter.roh || letzter.text === '' || /^\s{2}/.test(z.roh) || abstand > 22 || (letzter.liste && z.teile[0].left - z.rand < 8);
 			if (neu) aus.push(z.text);
@@ -329,7 +332,45 @@ for (const [titel, text] of absaetze(['Ausrüstungspakete', '4'], ['Werkzeuge', 
 	ausruestung.push({ name, art: 'Paket', kosten, text });
 }
 
-for (const [datei, liste] of Object.entries({ zauber, zustaende, ausruestung, eigenschaften })) {
+// --- Kampfregeln ---
+/** Das ganze Kapitel „Der Kampf“, ein Eintrag je Überschrift. Kästen haben eine eigene Schrift für Überschrift und Text. */
+const KASTEN = '4', KASTENPUNKT = '32', FETT = '22';
+const kampfregeln = [];
+let thema, regel;
+let imKasten = false;
+for (const z of zeilen([97, 108])) {
+	if (GROSS.has(z.font) || z.font === NEBENTITEL || z.font === NAME || z.font === KASTEN) {
+		if (GROSS.has(z.font)) thema = z.text;
+		imKasten = z.font === KASTEN;
+		// Zweizeilige Überschrift
+		if (regel && !regel.zeilen.length && regel.font === z.font) regel.name = verbinde(regel.name, z.text);
+		else kampfregeln.push((regel = { name: z.text, font: z.font, gruppe: thema, zeilen: [] }));
+		continue;
+	}
+	const schritt = /^\d\. /.test(z.text) && (z.font === FETT || (imKasten && z.font === '20'));
+	if (schritt) {
+		for (const t of z.teile) if (t.font === z.font) t.font = KOPF;
+		z.font = KOPF;
+	} else if (imKasten) z.font = z.font === KASTENPUNKT ? PUNKT : 'text';
+	regel.zeilen.push(z);
+}
+/** Satzfehler im PDF, jeder kommt genau einmal vor */
+const SATZFEHLER = [
+	['ausfü hren', 'ausführen'],
+	['auf andere Weise bewegungsfähig wird', 'auf andere Weise bewegungsunfähig wird'],
+	['zu verletzten Ein derartiger', 'zu verletzen. Ein derartiger'],
+	['Dies Reaktion kann', 'Diese Reaktion kann']
+];
+const alsText = SATZFEHLER.reduce(
+	(text, [falsch, richtig]) => {
+		if (text.split(falsch).length !== 2) throw new Error(`„${falsch}“ steht nicht genau einmal im Kampfkapitel`);
+		return text.replace(falsch, richtig);
+	},
+	JSON.stringify(kampfregeln.filter((k) => k.zeilen.length).map(({ name, gruppe, zeilen }) => ({ name, gruppe, text: bloecke(name, zeilen) })))
+);
+const regeln = JSON.parse(alsText);
+
+for (const [datei, liste] of Object.entries({ zauber, zustaende, ausruestung, eigenschaften, kampfregeln: regeln })) {
 	writeFileSync(new URL(`${datei}.json`, ZIEL), `[\n${liste.map((e) => JSON.stringify(e)).join(',\n')}\n]\n`);
 	console.log(`${datei}: ${liste.length}`);
 }

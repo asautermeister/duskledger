@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { eigenschaftZu, findeGegenstand, findeZauber, findeZustand, sucheGegenstaende, sucheZauber, type Block, type Werk } from '#lib/nachschlagen.ts';
+import { eigenschaftZu, findeGegenstand, findeZauber, findeZustand, sucheGegenstaende, sucheRegeln, sucheZauber, type Block, type Werk } from '#lib/nachschlagen.ts';
 import { ZUSTAENDE } from '#lib/spielstand.ts';
 import { lies } from './hilfe.ts';
 
@@ -8,7 +8,8 @@ const werk: Werk = {
 	zauber: lies('src/lib/srd/zauber.json'),
 	zustaende: lies('src/lib/srd/zustaende.json'),
 	ausruestung: lies('src/lib/srd/ausruestung.json'),
-	eigenschaften: lies('src/lib/srd/eigenschaften.json')
+	eigenschaften: lies('src/lib/srd/eigenschaften.json'),
+	kampfregeln: lies('src/lib/srd/kampfregeln.json')
 };
 const saetze = (text: Block[]) =>
 	text.flatMap((b) => (typeof b === 'string' ? [b] : 'titel' in b ? [b.titel, b.text] : 'liste' in b ? b.liste : b.tabelle.flat()));
@@ -24,7 +25,7 @@ test('alle Zauber des SRD sind da und vollständig', () => {
 });
 
 test('beim Auslesen bleiben keine Reste aus dem PDF hängen', () => {
-	for (const { name, text } of [...werk.zauber, ...werk.zustaende, ...werk.ausruestung, ...werk.eigenschaften]) {
+	for (const { name, text } of [...werk.zauber, ...werk.zustaende, ...werk.ausruestung, ...werk.eigenschaften, ...werk.kampfregeln]) {
 		const alles = saetze(text).filter(Boolean).join(' ');
 		assert.doesNotMatch(alles, /Systemreferenzdokument|Wiederverkauf|[•<>]|&\w+;|\s{2}/, name);
 		// Trennung am Zeilenende, erlaubt ist nur „Stärke- und Geschicklichkeitswurf“
@@ -95,4 +96,34 @@ test('Gegenstände aus dem Bogen finden', () => {
 test('Suche nach Ausrüstung kennt auch die Gruppe', () => {
 	assert.ok(sucheGegenstaende(werk, 'musikinstrument').some((g) => g.name === 'Laute'));
 	assert.ok(sucheGegenstaende(werk, '', 'Waffe').every((g) => g.art === 'Waffe'));
+});
+
+test('Kampfregeln: alle Abschnitte des Kapitels, jede Regel mit ganzem Text', () => {
+	assert.deepEqual([...new Set(werk.kampfregeln.map((r) => r.gruppe))], [
+		'Der Kampfablauf',
+		'Bewegung und Positionierung',
+		'Aktionen im Kampf',
+		'Einen Angriff ausführen',
+		'Deckung',
+		'Schaden und Heilung',
+		'Berittener Kampf',
+		'Unterwasserkampf'
+	]);
+	assert.equal(new Set(werk.kampfregeln.map((r) => r.name)).size, werk.kampfregeln.length);
+	const aktionen = werk.kampfregeln.filter((r) => r.gruppe === 'Aktionen im Kampf' && r.name !== r.gruppe).map((r) => r.name);
+	assert.deepEqual(aktionen, ['Angriff', 'Ausweichen', 'Gegenstand verwenden', 'Helfen', 'Rückzug', 'Spurt', 'Suchen', 'Verstecken', 'Vorbereiten', 'Zauber wirken']);
+	for (const r of werk.kampfregeln) {
+		assert.ok(r.text.length, r.name);
+		for (const b of r.text) if (typeof b === 'string') assert.match(b, /^[A-ZÄÖÜ].*[.:“)]$/, r.name);
+	}
+	// Darauf verweist die Kampfansicht
+	assert.ok(werk.kampfregeln.some((r) => r.name === 'Todesrettungswürfe'));
+});
+
+test('Suche nach Kampfregeln: Name zuerst, dann Abschnitt und Zwischentitel', () => {
+	assert.equal(sucheRegeln(werk, 'deckung')[0].name, 'Deckung');
+	assert.deepEqual(sucheRegeln(werk, 'haltegriff').map((r) => r.name), ['Ringen']);
+	assert.equal(sucheRegeln(werk, 'angriff')[0].name, 'Angriff');
+	assert.equal(sucheRegeln(werk, '').length, werk.kampfregeln.length);
+	assert.deepEqual(sucheRegeln(werk, 'gibtesnicht'), []);
 });

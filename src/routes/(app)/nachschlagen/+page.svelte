@@ -3,11 +3,12 @@
 	import Quelle from '#lib/components/nachschlagen/Quelle.svelte';
 	import Text from '#lib/components/nachschlagen/Text.svelte';
 	import ZauberEintrag from '#lib/components/nachschlagen/ZauberEintrag.svelte';
-	import { gradText, ladeWerk, schluessel, sucheGegenstaende, sucheZauber } from '#lib/nachschlagen.ts';
+	import { gradText, ladeWerk, schluessel, sucheGegenstaende, sucheRegeln, sucheZauber } from '#lib/nachschlagen.ts';
 
 	const BEREICHE = [
 		['Zauber', 'Zauber'],
 		['Zustände', 'Zustände'],
+		['Kampfregeln', 'Kampfregeln'],
 		['Waffe', 'Waffen'],
 		['Rüstung', 'Rüstungen'],
 		['Ausrüstung', 'Ausrüstung'],
@@ -30,6 +31,7 @@
 {#await ladeWerk() then werk}
 	{const zauber = $derived(!mitZaubern ? [] : sucheZauber(werk, { suche, klasse: klasse || undefined, grad: grad === '' ? undefined : Number(grad) }))}
 	{const zustaende = $derived((bereich && bereich !== 'Zustände') || (mitZaubern && (klasse || grad)) ? [] : werk.zustaende.filter((z) => schluessel(z.name).includes(schluessel(suche))))}
+	{const kampfregeln = $derived((bereich && bereich !== 'Kampfregeln') || (mitZaubern && (klasse || grad)) ? [] : sucheRegeln(werk, suche))}
 	{const gegenstaende = $derived(mitZaubern && (bereich || klasse || grad) ? [] : sucheGegenstaende(werk, suche, bereich))}
 	<search>
 		<label class="suche">Suche <input type="search" autocomplete="off" enterkeyhint="search" bind:value={suche} /></label>
@@ -70,6 +72,17 @@
 			{/each}
 		</section>
 	{/if}
+	{#if kampfregeln.length}
+		<section>
+			<h2>Kampfregeln <span class="leise">{kampfregeln.length}</span></h2>
+			{#each kampfregeln as r (r.name)}
+				<details>
+					<summary><strong>{r.name}</strong>{#if r.gruppe !== r.name}<small>{r.gruppe}</small>{/if}</summary>
+					<Text text={r.text} />
+				</details>
+			{/each}
+		</section>
+	{/if}
 	{#if zauber.length}
 		<section>
 			<h2>Zauber <span class="leise">{zauber.length}</span></h2>
@@ -81,7 +94,7 @@
 			{/each}
 		</section>
 	{/if}
-	{#each BEREICHE.slice(2) as [art, titel] (art)}
+	{#each BEREICHE.slice(3) as [art, titel] (art)}
 		{const treffer = $derived(gegenstaende.filter((g) => g.art === art))}
 		{#if treffer.length}
 			<section>
@@ -95,7 +108,7 @@
 			</section>
 		{/if}
 	{/each}
-	{#if !zauber.length && !zustaende.length && !gegenstaende.length}
+	{#if !zauber.length && !zustaende.length && !kampfregeln.length && !gegenstaende.length}
 		<p role="status">Nichts gefunden. Enthalten sind nur die frei verfügbaren Regeln, nicht alles aus den Büchern.</p>
 	{/if}
 	<Quelle />

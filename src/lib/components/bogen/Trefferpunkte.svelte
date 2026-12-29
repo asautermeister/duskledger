@@ -2,6 +2,7 @@
 	import type { Bogen } from '#lib/bogen.svelte.ts';
 	import type { Charakter } from '#lib/charakter.ts';
 	import Haken from '#lib/components/Haken.svelte';
+	import Regel from '#lib/components/nachschlagen/Regel.svelte';
 	import { heile, leseStand, schaden, setzeTemporaereTp, stabilisiere, todeswurf } from '#lib/spielstand.ts';
 
 	/** Ohne `bogen` nur zum Lesen */
@@ -62,6 +63,7 @@
 			<button class="breit" onclick={() => bogen?.tue('Stabilisiert', stabilisiere)}>Von anderen stabilisiert</button>
 		</div>
 	{/if}
+	{#if s.lage === 'stirbt'}<Regel name="Todesrettungswürfe">Regeltext</Regel>{/if}
 	{#if bogen && s.tp === 0 && s.lage !== 'tot'}
 		<Haken label="Schaden durch kritischen Treffer" bind:checked={kritisch} />
 	{/if}

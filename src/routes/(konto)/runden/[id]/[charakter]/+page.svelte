@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
+	import Kampfregeln from '#lib/components/nachschlagen/Kampfregeln.svelte';
 	import Angriffe from '#lib/components/bogen/Angriffe.svelte';
 	import BogenKopf from '#lib/components/bogen/BogenKopf.svelte';
 	import Mehr from '#lib/components/bogen/Mehr.svelte';
@@ -41,7 +42,10 @@
 						<Trefferpunkte {c} />
 						<Vorraete {c} />
 					</div>
-					<Angriffe {c} />
+					<div>
+						<Angriffe {c} />
+						<Kampfregeln />
+					</div>
 				</div>
 			{:else if reiter === 'zauber'}
 				<Zauber {c} />
