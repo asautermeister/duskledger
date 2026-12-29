@@ -12,6 +12,8 @@ const TABELLE = new Set(['10', '20', '25', '33']);
 /** Eigene Kennung für Zwischenüberschriften ohne Tabelle */
 const ZWISCHEN = 'zwischen';
 const FUSS = new Set(['0', '1', '2']);
+/** Die Schrift der Fußzeile steht weiter oben auch in Spielwerten */
+const FUSSZEILE = 1080;
 
 const seiten = readFileSync(process.argv[2], 'utf8').split('<page number="').slice(1);
 const klar = (s) =>
@@ -23,7 +25,7 @@ function zeilen([von, bis], nur = () => true) {
 	for (let s = von; s <= bis; s++) {
 		const teile = [...seiten[s - 1].matchAll(/<text top="(\d+)" left="(\d+)" width="(\d+)" height="\d+" font="(\d+)"[^>]*>(.*?)<\/text>/g)]
 			.map(([, top, left, breite, font, text]) => ({ top: +top, left: +left, breite: +breite, font, text: klar(text) }))
-			.filter((t) => !FUSS.has(t.font) && nur(t));
+			.filter((t) => !(FUSS.has(t.font) && t.top > FUSSZEILE) && nur(t));
 		for (const spalte of [teile.filter((t) => t.left < 460), teile.filter((t) => t.left >= 460)]) {
 			const rand = spalte === undefined ? 0 : spalte.length && spalte[0].left >= 460 ? 493 : 86;
 			let zeile;
@@ -363,12 +365,14 @@ const SATZFEHLER = [
 	['zu verletzten Ein derartiger', 'zu verletzen. Ein derartiger'],
 	['Dies Reaktion kann', 'Diese Reaktion kann']
 ];
-const alsText = SATZFEHLER.reduce(
-	(text, [falsch, richtig]) => {
-		if (text.split(falsch).length !== 2) throw new Error(`„${falsch}“ steht nicht genau einmal im Kampfkapitel`);
-		return text.replace(falsch, richtig);
-	},
-	JSON.stringify(kampfregeln.filter((k) => k.zeilen.length).map(({ name, gruppe, zeilen }) => ({ name, gruppe, text: bloecke(name, zeilen) })))
+const berichtige = (text, fehler) =>
+	fehler.reduce((t, [falsch, richtig]) => {
+		if (t.split(falsch).length !== 2) throw new Error(`„${falsch}“ steht nicht genau einmal im Text`);
+		return t.replace(falsch, richtig);
+	}, text);
+const alsText = berichtige(
+	JSON.stringify(kampfregeln.filter((k) => k.zeilen.length).map(({ name, gruppe, zeilen }) => ({ name, gruppe, text: bloecke(name, zeilen) }))),
+	SATZFEHLER
 );
 const regeln = JSON.parse(alsText);
 
@@ -549,8 +553,269 @@ function kapitel(k) {
 }
 const kapitelListe = KLASSENKAPITEL.map(kapitel);
 
-for (const [datei, liste] of Object.entries({ zauber, zustaende, ausruestung, eigenschaften, kampfregeln: regeln, klassen: kapitelListe })) {
-	writeFileSync(new URL(`${datei}.json`, ZIEL), `[\n${liste.map((e) => JSON.stringify(e)).join(',\n')}\n]\n`);
+// --- Magische Gegenstände ---
+const MAGISCH = [228, 280];
+/** Tabellen je Gegenstand in ihrer Reihenfolge. Mit `doppelt` stehen zwei Tabellenhälften nebeneinander. */
+const MAGIETABELLEN = {
+	'Apparat der Krabbe': [{ kopf: ['Hebel', 'Oben', 'Unten'], x: [0, 40, 190] }],
+	Bohnenbeutel: [{ kopf: ['W100', 'Effekt'], x: [0, 45] }],
+	Drachenschuppenpanzer: [{ kopf: ['Drache', 'Resistenz'], x: [0, 45, 110, 190], doppelt: true }],
+	'Eiserne Flasche': [{ kopf: ['W100', 'Inhalt'], x: [0, 45] }],
+	'Elementarer Edelstein': [{ kopf: ['Edelstein', 'Beschworener Elementar'], x: [0, 125] }],
+	Federfigur: [{ kopf: ['W100', 'Federfigur'], x: [0, 45, 110, 165], doppelt: true }],
+	'Fliegender Teppich': [{ kopf: ['W100', 'Größe', 'Traglast', 'Flugbewegungsrate'], x: [0, 45, 140, 235] }],
+	'Gürtel der Riesenstärke': [{ kopf: ['Typ', 'Stärke', 'Seltenheit'], x: [0, 100, 150] }],
+	'Halskette der Gebetsperlen': [{ kopf: ['W20', 'Perlenart', 'Zauber'], x: [0, 45, 145] }],
+	'Handbuch der Golems': [{ kopf: ['W20', 'Golem', 'Zeit', 'Kosten'], x: [0, 45, 130, 195] }],
+	Heiltrank: [{ kopf: ['Trank der …', 'Seltenheit', 'Wiederhergestellte TP'], x: [0, 115, 210] }],
+	'Horn von Walhalla': [{ kopf: ['W100', 'Hornart', 'Beschworene Berserker', 'Voraussetzung'], x: [0, 50, 120, 205] }],
+	'Ifriti-Flasche': [{ kopf: ['W100', 'Effekt'], x: [0, 45] }],
+	'Karten der Illusionen': [{ kopf: ['Spielkarte', 'Illusion'], x: [0, 85] }],
+	'Kerze der Anrufung': [{ kopf: ['W20', 'Gesinnung'], x: [0, 45] }],
+	'Ring der Sternschnuppen': [{ kopf: ['Kugeln', 'Blitzschaden'], x: [0, 55] }],
+	'Ring des Widerstands': [{ kopf: ['W10', 'Schadensart', 'Edelstein'], x: [0, 35, 115] }],
+	'Robe der nützlichen Dinge': [{ kopf: ['W100', 'Flicken'], x: [0, 45] }],
+	'Rüstung des Widerstands': [{ kopf: ['W10', 'Schadensart'], x: [0, 35, 140, 170], doppelt: true }],
+	Schicksalskarten: [{ kopf: ['Spielkarte', 'Karte'], x: [0, 95] }],
+	'Sphäre des Nichts': [{ kopf: ['W100', 'Ergebnis'], x: [0, 45] }],
+	'Stab der Macht': [{ kopf: ['Entfernung vom Ursprung', 'Schaden'], x: [0, 145] }],
+	'Stab des Magus': [{ kopf: ['Entfernung vom Ursprung', 'Schaden'], x: [0, 145] }],
+	'Trank der Riesenstärke': [{ kopf: ['Riesenart', 'Stärke', 'Seltenheit'], x: [0, 100, 150] }],
+	'Trank des Widerstands': [{ kopf: ['W10', 'Schadensart'], x: [0, 35, 140, 170], doppelt: true }],
+	Trickbeutel: Array(3).fill({ kopf: ['W8', 'Kreatur'], x: [0, 30] }),
+	'Würfel der Kraft': [
+		{ kopf: ['Seite', 'Ladungen', 'Effekt'], x: [0, 55, 100] },
+		{ kopf: ['Zauber oder Gegenstand', 'Verlorene Ladungen'], x: [0, 145] }
+	],
+	Zauberschriftrolle: [{ kopf: ['Zauber', 'Seltenheit', 'Rettungswurf-SG', 'Angriffsbonus'], x: [0, 70, 195, 285] }],
+	'Zauberstab des Wunders': [{ kopf: ['W100', 'Effekt'], x: [0, 45] }]
+};
+/** Spielwerte von Kreaturen: Name, Art und Werte haben eigene Schriften */
+const KREATUR = '38', KREATURART = '36', WERT = '26', WERTKOPF = '29', AKTIONEN = '40';
+
+function tabelleLesen(name, spalten, zs) {
+	const reihen = [], danach = [];
+	for (const z of zs) {
+		if (z.font === '20') continue;
+		if (z.text.startsWith('*')) {
+			danach.push(z.text);
+			continue;
+		}
+		const reihe = spalten.x.map(() => '');
+		for (const t of z.teile) {
+			if (!t.text.trim()) continue;
+			const von = spalten.x.findLastIndex((x) => t.left - z.rand >= x);
+			t.text.trim().split(/\s{2,}/).forEach((stueck, j) => {
+				// Reicht der Text nicht bis zur nächsten Spalte, ist der Abstand nur Zufall
+				const ziel = Math.min(von + j, spalten.x.length - 1);
+				reihe[ziel] = verbinde(reihe[ziel], stueck);
+			});
+		}
+		// Eine neue Reihe hat die erste Spalte und noch eine weitere, sonst geht die Reihe darüber weiter
+		if (reihe[0] && reihe.slice(1).some(Boolean)) reihen.push(reihe);
+		else if (reihen.length) reihe.forEach((stueck, j) => stueck && (reihen.at(-1)[j] = verbinde(reihen.at(-1)[j], stueck)));
+		else throw new Error(`${name}: Tabelle beginnt mit „${z.text}“`);
+	}
+	const halb = spalten.x.length / 2;
+	const fertig = spalten.doppelt ? [...reihen.map((r) => r.slice(0, halb)), ...reihen.map((r) => r.slice(halb)).filter((r) => r[0])] : reihen;
+	return [{ tabelle: [spalten.kopf, ...fertig] }, ...danach];
+}
+
+function magischerText(name, zs) {
+	const aus = [];
+	const tabellen = [...(MAGIETABELLEN[name] ?? [])];
+	let text = [];
+	const fertig = () => {
+		if (text.length) aus.push(...bloecke('', text));
+		text = [];
+	};
+	for (let i = 0; i < zs.length; i++) {
+		const z = zs[i];
+		if (z.font === WERT && z.text.startsWith('STR')) {
+			fertig();
+			// „21 (+5)“ und „−“ sind im PDF durch große Lücken getrennt
+			const werte = [];
+			for (i++; zs[i] && !/^[A-ZÄÖÜ]/.test(zs[i].text); i++) werte.push(...zs[i].text.matchAll(/\d+ \([+−]\d+\)|\d+/g));
+			i--;
+			if (werte.length !== 6) throw new Error(`${name}: ${werte.length} Attribute`);
+			aus.push({ tabelle: [['STR', 'GES', 'KON', 'INT', 'WEI', 'CHA'], werte.map(([w]) => w)] });
+			continue;
+		}
+		if (IN_TABELLE.has(z.font) && !(z.font === GRUPPE && !text.length && !aus.length)) {
+			fertig();
+			const von = i;
+			while (IN_TABELLE.has(zs[i + 1]?.font)) i++;
+			const spalten = tabellen.shift();
+			if (!spalten) throw new Error(`${name}: Tabelle fehlt in MAGIETABELLEN`);
+			aus.push(...tabelleLesen(name, spalten, zs.slice(von, i + 1)));
+			continue;
+		}
+		if (z.font === KREATUR || z.font === AKTIONEN) z.font = ZWISCHEN;
+		else if (z.font === KREATURART) z.font = 'text';
+		else if (z.font === WERT || z.font === WERTKOPF || (z.font === FETT && /^[^:]+:/.test(z.text))) {
+			for (const t of z.teile) if (t.font === z.font) t.font = KOPF;
+			z.font = KOPF;
+		}
+		text.push(z);
+	}
+	fertig();
+	if (tabellen.length) throw new Error(`${name}: ${tabellen.length} Tabellen nicht gefunden`);
+	return aus;
+}
+
+const magisch = [];
+for (const z of zeilen(MAGISCH)) {
+	if (GROSS.has(z.font)) {
+		if (magisch.length) break;
+		continue;
+	}
+	const letzter = magisch.at(-1);
+	if (z.font === NAME) {
+		if (letzter && !letzter.zeilen.length) letzter.name = verbinde(letzter.name, z.text);
+		else magisch.push({ name: z.text, zeilen: [] });
+	} else letzter?.zeilen.push(z);
+}
+const MAGIEFEHLER = [
+	['Außerdem du bei Geschicklichkeitswürfen', 'Außerdem bist du bei Geschicklichkeitswürfen'],
+	['zur Tarnung and die', 'zur Tarnung an die'],
+	['senkrechen Oberfläche', 'senkrechten Oberfläche'],
+	['in der Aura seit bei', 'in der Aura seid bei'],
+	['diese dieses Stirnband', 'dieses Stirnband'],
+	['warme Kleidung trägst, kann du', 'warme Kleidung trägst, kannst du'],
+	['in Kontakt kommst, der', 'in Kontakt kommt, der'],
+	['der einem Bonus von +3', 'der einen Bonus von +3'],
+	['sechs verschiede Knöpfe', 'sechs verschiedene Knöpfe'],
+	['Der Robe lässt', 'Die Robe lässt'],
+	['diesen Ring trägst, kannst als Aktion', 'diesen Ring trägst, kannst du als Aktion'],
+	['zwei weitere Karte ziehen', 'zwei weitere Karten ziehen']
+];
+const STUFEN = ['gewöhnlich', 'ungewöhnlich', 'selten', 'sehr selten', 'legendär'];
+const SELTEN = /ungewöhnlich|gewöhnlich|sehr selten|selten|legendär|variiert/gi;
+
+/**
+ * Was ein Gegenstand an den Werten im Bogen ändert, von Hand aus dem Text darunter übertragen. Im Format charakter-v1.
+ * Nur, was gilt, solange man ihn trägt oder hält. Bedingungen und alles ohne eigenes Feld stehen in `notiz`.
+ */
+const ALLE_FERTIGKEITEN = ['Akrobatik', 'Arkane Kunde', 'Athletik', 'Auftreten', 'Einschüchtern', 'Ermittlungen', 'Fingerfertigkeit', 'Geschichte', 'Heilkunde', 'Heimlichkeit', 'Motiv erkennen', 'Mit Tieren umgehen', 'Naturkunde', 'Religion', 'Täuschen', 'Überlebenskunst', 'Überzeugen', 'Wahrnehmung'];
+const WIRKUNG = {
+	'Anhänger der Gesundheit': { wirkung: { attribute: { KON: 19 } } },
+	'Armschienen der Verteidigung': { wirkung: { rk: 2 }, notiz: 'Der Bonus gilt nur ohne Rüstung und Schild.' },
+	'Augen des Adlers': { wirkung: { vorteil: ['Wahrnehmung'] }, notiz: 'Der Vorteil gilt nur beim Sehen.' },
+	'Augen des präzisen Sehens': { wirkung: { vorteil: ['Ermittlungen'] }, notiz: 'Der Vorteil gilt nur beim Untersuchen aus nächster Nähe.' },
+	Dämonenrüstung: { wirkung: { rk: 1 } },
+	Drachenschuppenpanzer: { wirkung: { rk: 1 } },
+	Elfenrüstung: { wirkung: { rk: 1 } },
+	Elfenumhang: { wirkung: { vorteil: ['Heimlichkeit'] }, notiz: 'Wirkt nur mit aufgesetzter Kapuze.' },
+	Glücksklinge: { wirkung: { rettungswuerfe: 1 } },
+	'Handschuhe des Schwimmens und Kletterns': { notiz: '+5 auf Athletik beim Klettern und Schwimmen.' },
+	'Ionenstein (Meisterschaft)': { notiz: 'Übungsbonus +1.' },
+	'Ionenstein (Schutz)': { wirkung: { rk: 1 } },
+	'Ionenstein (Agilität)': { notiz: 'GES +2, höchstens 20.' },
+	'Ionenstein (Erkenntnis)': { notiz: 'WEI +2, höchstens 20.' },
+	'Ionenstein (Führungskraft)': { notiz: 'CHA +2, höchstens 20.' },
+	'Ionenstein (Standhaftigkeit)': { notiz: 'KON +2, höchstens 20.' },
+	'Ionenstein (Stärke)': { notiz: 'STR +2, höchstens 20.' },
+	'Ionenstein (Verstand)': { notiz: 'INT +2, höchstens 20.' },
+	'Panzerhandschuhe der Ogerkraft': { wirkung: { attribute: { STR: 19 } } },
+	'Pfeilfangender Schild': { notiz: 'RK +2 gegen Fernkampfangriffe.' },
+	'Ring des Schutzes': { wirkung: { rk: 1, rettungswuerfe: 1 } },
+	'Robe der Augen': { wirkung: { vorteil: ['Wahrnehmung'] }, notiz: 'Der Vorteil gilt nur beim Sehen.' },
+	'Robe der Sterne': { wirkung: { rettungswuerfe: 1 } },
+	'Robe des Erzmagiers': { wirkung: { zauberSg: 2, zauberangriff: 2 }, notiz: 'Ohne Rüstung ist die RK 15 + GES-Modifikator.' },
+	'Stab der Macht': { wirkung: { rk: 2, rettungswuerfe: 2, zauberangriff: 2 } },
+	'Stab der Waldlande': { wirkung: { zauberangriff: 2 } },
+	'Stab des Magus': { wirkung: { zauberangriff: 2 } },
+	// Initiative ist ein Geschicklichkeitswurf, also auch ein Attributswurf
+	'Stein des Glücks (Glücksstein)': {
+		wirkung: { rettungswuerfe: 1, initiative: 1, fertigkeiten: Object.fromEntries(ALLE_FERTIGKEITEN.map((f) => [f, 1])) }
+	},
+	'Stiefel der Elfen': { wirkung: { vorteil: ['Heimlichkeit'] }, notiz: 'Der Vorteil gilt nur, wenn es auf Geräusche ankommt.' },
+	'Stirnband der Intelligenz': { wirkung: { attribute: { INT: 19 } } },
+	'Talisman des absolut Bösen': { notiz: 'Zauberangriff +2 für böse Kleriker und Paladine.' },
+	'Talisman des reinen Guten': { notiz: 'Zauberangriff +2 für gute Kleriker und Paladine.' },
+	'Umhang der Fledermaus': { wirkung: { vorteil: ['Heimlichkeit'] } },
+	'Umhang des Schutzes': { wirkung: { rk: 1, rettungswuerfe: 1 } },
+	'Verzaubertes beschlagenes Leder': { wirkung: { rk: 1 } },
+	'Zepter der Wachsamkeit': { wirkung: { vorteil: ['Wahrnehmung'] }, notiz: 'Auch Vorteil auf Initiative.' },
+	Zwergengürtel: { notiz: 'KON +2, höchstens 20. Vorteil auf Überzeugen bei Zwergen.' },
+	'Zwergische Ritterrüstung': { wirkung: { rk: 2 } }
+};
+/** Ausführungen, die sich nicht aus Kopfzeile oder Text ergeben: Name und Seltenheit, meist aus der Tabelle */
+const riesen = (was, wirkt) => ([typ, staerke, seltenheit]) =>
+	typ.replace(/riese$/, '').split('-/').map((art) => ({
+		name: `${was} der ${art}riesenstärke`,
+		seltenheit: seltenheit.toLowerCase(),
+		...(wirkt ? { wirkung: { attribute: { STR: Number(staerke) } } } : { notiz: `Eine Stunde lang STR ${staerke}.` })
+	}));
+const AUSFUEHRUNGEN = {
+	'Gürtel der Riesenstärke': riesen('Gürtel', true),
+	'Trank der Riesenstärke': riesen('Trank'),
+	Heiltrank: ([name, seltenheit, tp]) => [{ name: `Trank der ${name}`, seltenheit: seltenheit.toLowerCase(), notiz: `Stellt ${tp} TP wieder her.` }],
+	Zauberschriftrolle: ([grad, seltenheit, sg, angriff]) => [
+		{ name: `Zauberschriftrolle (${grad.replace('Grades', 'Grad')})`, seltenheit: seltenheit.toLowerCase(), notiz: `Rettungswurf-SG ${sg}, Angriff ${angriff}.` }
+	]
+};
+const FESTE = {
+	'Horn von Walhalla': [['Silber', 'selten'], ['Messing', 'selten'], ['Bronze', 'sehr selten'], ['Eisen', 'legendär']].map(([m, seltenheit]) => ({ name: `Horn von Walhalla (${m})`, seltenheit })),
+	Kristallkugel: [
+		{ name: 'Kristallkugel', seltenheit: 'sehr selten' },
+		...['des Gedankenlesens', 'der Telepathie', 'des Wahren Blicks'].map((n) => ({ name: `Kristallkugel ${n}`, seltenheit: 'legendär' }))
+	]
+};
+/** Womit „+1, +2 oder +3“ wirkt. Boni auf Angriff und Schaden stehen bei den Angriffen im Bogen. */
+const BONUS = { Rüstung: 'rk', Schild: 'rk', 'Zauberstab des Kriegsmagiers': 'zauberangriff' };
+
+function ausfuehrungen(name, kopf, text) {
+	if (name.includes('+1')) {
+		const grund = name.split(',')[0];
+		return [...kopf.matchAll(/(ungewöhnlich|sehr selten|selten|legendär) \(\+(\d)\)/g)].map(([, seltenheit, n]) => ({
+			name: `${grund} +${n}`,
+			seltenheit,
+			...(BONUS[grund] ? { wirkung: { [BONUS[grund]]: Number(n) } } : { notiz: `+${n} auf Angriff und Schaden.` })
+		}));
+	}
+	if (AUSFUEHRUNGEN[name]) return text.find((b) => b.tabelle).tabelle.slice(1).flatMap(AUSFUEHRUNGEN[name]);
+	if (FESTE[name]) return FESTE[name];
+	if (!kopf.includes('variiert')) return [];
+	return text.flatMap((b) => {
+		const m = b.titel?.match(/^(.+) \((ungewöhnlich|sehr selten|selten|legendär)\):$/);
+		return m ? [{ name: `${name} (${m[1]})`, seltenheit: m[2] }] : [];
+	});
+}
+
+const mitWirkung = new Set();
+const wirkungZu = (name) => (WIRKUNG[name] ? (mitWirkung.add(name), WIRKUNG[name]) : {});
+let magie = magisch.map(({ name, zeilen }, i) => {
+	// Kursiv unter dem Namen: „Rüstung (Schild), sehr selten (erfordert Einstimmung)“
+	let kopf = '';
+	let n = 0;
+	const fertig = () => kopf.search(SELTEN) >= 0 && !/(,| oder)$/.test(kopf) && kopf.split('(').length === kopf.split(')').length;
+	while (zeilen[n]?.teile.every((t) => t.font === '21' || !t.text.trim()) && (!fertig() || zeilen[n].text.startsWith('('))) kopf = verbinde(kopf, zeilen[n++].text);
+	const [, kategorie, rest] = kopf.match(/^([^(,]+(?: \([^)]*\))?), (.*)$/) ?? [];
+	if (!rest) throw new Error(`${name}: „${kopf}“`);
+	const einstimmung = rest.match(/\(erfordert (.*)\)$/)?.[1];
+	const text = magischerText(name, zeilen.slice(n));
+	const arten = ausfuehrungen(name, kopf, text).map((a) => ({ ...a, ...wirkungZu(a.name) }));
+	const selten = new Set(arten.length ? arten.map((a) => a.seltenheit) : rest.toLowerCase().match(SELTEN));
+	const seltenheit = STUFEN.filter((s) => selten.delete(s));
+	if (!seltenheit.length || selten.size) throw new Error(`${name}: Seltenheit in „${kopf}“`);
+	// Zwei Gegenstände heißen im SRD gleich, der zweite heißt auf Englisch „Periapt of Health“
+	const doppelt = magisch.findIndex((m) => m.name === name) < i;
+	return {
+		name: doppelt ? `${name} (gegen Krankheiten)` : name,
+		kategorie,
+		seltenheit,
+		...(einstimmung ? { einstimmung } : {}),
+		...(doppelt ? {} : wirkungZu(name)),
+		...(arten.length ? { ausfuehrungen: arten } : {}),
+		text
+	};
+});
+if (mitWirkung.size !== Object.keys(WIRKUNG).length) throw new Error(`Ohne Gegenstand: ${Object.keys(WIRKUNG).filter((n) => !mitWirkung.has(n))}`);
+magie = JSON.parse(berichtige(JSON.stringify(magie).replaceAll('Vergrößern/ Verk', 'Vergrößern/Verk'), MAGIEFEHLER));
+
+for (const [datei, liste] of Object.entries({ zauber, zustaende, ausruestung, eigenschaften, kampfregeln: regeln, klassen: kapitelListe, magie })) {
+	writeFileSync(new URL(`${datei}.json`, ZIEL), `[\n${liste.map((e) => JSON.stringify(e).replace(/(SG-\d+-) (?=[A-Z])/g, '$1')).join(',\n')}\n]\n`);
 	console.log(`${datei}: ${liste.length}`);
 }
 if (process.env.TRENNUNGEN) console.log([...getrennt].join('  '));

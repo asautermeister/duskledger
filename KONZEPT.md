@@ -71,8 +71,9 @@ nicht würfelt.
 - **Notizen:** Text, Titel, Datum, Freigabe für den GM. Oben steht immer ein leeres Blatt, gespeichert wird beim Schreiben
 - **Mehr** (fehlt im Entwurf): Ausrüstung, Münzen, Merkmale, Geschichte, Persönlichkeit
 - **Gegenstände:** in „Mehr“ hinzufügen, ändern, entfernen, anlegen und einstimmen. Ihre Wirkung (RK, Rettungswürfe, Fertigkeiten,
-  Vorteil, Attribute, Zauber) rechnet der Bogen ein, „Werte“ nennt, woher sie kommt
-- **Nachschlagen** (`/nachschlagen`): Zauber, Zustände, Kampfregeln, Klassen und Ausrüstung aus dem SRD 5.1, mit Suche, Bereich, Klasse und Grad.
+  Vorteil, Attribute, Zauber) rechnet der Bogen ein, „Werte“ nennt, woher sie kommt. Beim Hinzufügen lässt sich ein Gegenstand
+  aus dem Nachschlagewerk übernehmen, bei magischen samt Seltenheit, Einstimmung und Wirkung
+- **Nachschlagen** (`/nachschlagen`): Zauber, Zustände, Kampfregeln, Klassen, Ausrüstung und magische Gegenstände aus dem SRD 5.1, mit Suche, Bereich, Klasse, Grad und Seltenheit.
   „Nächste Stufe ansehen“ unter „Mehr“ zeigt je Klasse, was beim Aufstieg dazukommt. Eingetragen wird es von Hand.
   Im Bogen öffnet „Regeltext“ den Zauber oder die Waffe, ein Tipp auf Zustand, Klassenmerkmal oder Gegenstand dessen Regeln, sofern es sie im SRD gibt. „Kampfregeln“ in der Kampfansicht zeigt Aktionen, Deckung, Ringen und den Rest des Kapitels. Alles auch offline
 - **Aus Buchseite** (nur mit `ANTHROPIC_API_KEY`): Foto einer Regelbuchseite, die Claude API liest Zauber und Merkmale heraus,
@@ -164,7 +165,7 @@ schreibgeschütztem Dateisystem. Der Image-Workflow der Rezeptkiste läuft nur i
 ## Etappen
 1. **Version 1:** Konten, Rollen, Runden, Bogen mit Bearbeiten, Import/Export, Textnotizen mit Freigabe,
    Offline-Betrieb, Backup, Docker
-2. **Version 2:** Stiftseiten, Regel-Nachschlagewerk aus dem SRD (Zauber, Zustände, Kampfregeln, Klassen und Ausrüstung stehen, weitere Bereiche offen)
+2. **Version 2:** Stiftseiten, Regel-Nachschlagewerk aus dem SRD (Zauber, Zustände, Kampfregeln, Klassen, Ausrüstung und magische Gegenstände stehen, weitere Bereiche offen)
 3. **Später:** Hilfe beim Stufenaufstieg, optional Würfeln, weitere Farbthemes zur Auswahl (Idee: schillerndes „Opal“)
 
 ## Offen
