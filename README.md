@@ -29,7 +29,7 @@ führen, auf Handy und iPad. Fällt das WLAN aus, geht es einfach weiter. Gewür
   [API-Schlüssel für Claude](docs/installation.md#buchseiten-fotografieren), ohne ihn fehlt nur diese Funktion.
 - **Aufsteigen:** Die App zeigt, was auf der nächsten Stufe dazukommt: TP, Trefferwürfel, Zauberplätze und Merkmale aus dem SRD.
 - **Mitschreiben:** Notizen speichern von selbst. Auf dem iPad stehen sie quer neben dem Bogen, mit großen Feldern
-  für den Stift.
+  für den Stift. Wer lieber mit der Hand schreibt oder eine Karte skizziert, nimmt eine Stiftseite.
 - **Runden:** GMs laden ihre Spieler per Link ein, sehen TP, Konzentration und Zustände aller Charaktere und lesen in
   den Bögen mit. Ändern kann sie nur der Spieler.
 - **Offline spielen:** Änderungen bleiben auf dem Gerät und werden abgeglichen, sobald der Server wieder da ist.

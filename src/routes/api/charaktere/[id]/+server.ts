@@ -29,7 +29,7 @@ function pruefe(eingabe: unknown): { dokument: Charakter } | { fehler: string[] 
 export const PUT: RequestHandler = async ({ params, request, locals }) => {
 	if (!UUID.test(params.id)) return unbekannt();
 	const text = await request.text();
-	if (Buffer.byteLength(text) > MAX_BYTES) return ablehnen(413, 'Der Charakter ist zu groß. Vielleicht ist das Porträt zu groß.');
+	if (Buffer.byteLength(text) > MAX_BYTES) return ablehnen(413, 'Der Charakter ist zu groß. Verkleinere das Porträt oder lösche alte Notizen mit Handschrift.');
 
 	let daten: { rev?: unknown; dokument?: unknown } | null;
 	try {

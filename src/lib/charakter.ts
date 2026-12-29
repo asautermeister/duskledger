@@ -149,7 +149,17 @@ export const charakterSchema = z.strictObject({
 	aussehen: text.optional(),
 	geschichte: z.strictObject({ text, fuerGm: janein.optional() }).optional(),
 	notizen: z
-		.array(z.strictObject({ id: text.optional(), titel: text, text, datum: text.optional(), fuerGm: janein.optional() }))
+		.array(
+			z.strictObject({
+				id: text.optional(),
+				titel: text,
+				text,
+				datum: text.optional(),
+				fuerGm: janein.optional(),
+				// Handschrift, siehe stift.ts
+				striche: z.array(text.regex(/^[A-Za-z0-9_-]+$/, 'ist kein gültiger Strich')).optional()
+			})
+		)
 		.optional(),
 	portrait: text.regex(/^data:image\/(jpeg|png|webp);base64,/, 'muss ein eingebettetes Bild sein (JPEG, PNG oder WebP)').optional(),
 	stand: z

@@ -46,6 +46,7 @@ const EINTRAEGE: Record<string, (e: unknown) => string> = {
 	uebung: nachWert,
 	rettungswuerfe: nachWert,
 	zustaende: nachWert,
+	striche: nachWert,
 	vorteil: nachWert
 };
 /** Zahlen je Zaubergrad, Fehlendes ist 0 */

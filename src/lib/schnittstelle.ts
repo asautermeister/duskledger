@@ -5,6 +5,9 @@ import type { Fund } from './foto.ts';
 export const KONTO_KOPF = 'Duskledger-Konto';
 export const MAX_BYTES = 2 * 1024 * 1024;
 
+/** Platz, den ein Charakter beim Übertragen braucht, in Bytes */
+export const groesse = (c: Charakter) => new TextEncoder().encode(JSON.stringify(c)).length;
+
 export type Uebersicht = { id: string; rev: number }[];
 export type Senden = { rev: number; dokument: Charakter | null };
 export type Fehler = { fehler: string[] };

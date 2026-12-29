@@ -16,6 +16,7 @@ vollständiges: `beispiele/borin.json`. Echte Charaktere bleiben in `privat/`.
 - `erholung`: `kurz` (kurze **oder** lange Rast), `lang`, `nie`.
 - `stand` ist der Spielstand. Fehlt er, ist alles voll.
 - `fuerGm` fehlt = privat.
+- `notizen[].striche` ist Handschrift aus der App. Im Chat weglassen, beim Aktualisieren bleibt sie erhalten.
 - Unbekannte Felder beim Import verwerfen und nennen, nicht abbrechen. Eine unbekannte Fertigkeit
   zählt als unbekanntes Feld.
 

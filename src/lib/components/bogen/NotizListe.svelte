@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Charakter } from '#lib/charakter.ts';
+	import Stiftblatt from './Stiftblatt.svelte';
 	import { datumText, sortiere, ueberschrift } from '#lib/notizen.ts';
 
 	/** Freigegebene Notizen für den GM. Die anderen schickt der Server gar nicht erst. */
@@ -11,6 +12,7 @@
 		<h2>{ueberschrift(n)}</h2>
 		{#if n.datum}<p class="leise">{datumText(n.datum)}</p>{/if}
 		{#if n.text.trim() !== ueberschrift(n)}<p>{n.text}</p>{/if}
+		{#if n.striche?.length}<Stiftblatt striche={n.striche} />{/if}
 	</article>
 {:else}
 	<p class="leise">Keine freigegebenen Notizen.</p>

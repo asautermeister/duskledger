@@ -46,6 +46,16 @@ test('Aktualisieren: Notizen gehen nie verloren und verdoppeln sich nicht', () =
 	assert.deepEqual(c.notizen, [geaendert, b, frisch]);
 });
 
+test('Aktualisieren: Handschrift bleibt, auch wenn der Chat sie weglässt', () => {
+	const [a, b] = borin.notizen!;
+	const alt = { ...borin, notizen: [{ ...a, striche: ['AAD'] }, b] };
+	assert.deepEqual(aktualisiere(alt, { ...aufgestiegen, notizen: [{ ...a, text: 'neu' }] }).notizen, [{ ...a, text: 'neu', striche: ['AAD'] }, b]);
+	// Zwei Stiftnotizen ohne Titel und Text sind verschieden
+	const nurStift = (s: string) => ({ titel: '', text: '', striche: [s] });
+	const zwei = { ...borin, notizen: [nurStift('AAD')] };
+	assert.equal(aktualisiere(zwei, { ...aufgestiegen, notizen: [nurStift('AAD'), nurStift('CCD')] }).notizen?.length, 2);
+});
+
 test('Was im Import fehlt, wird genannt', () => {
 	const { geschichte: _g, sprachen: _sp, ...weniger } = aufgestiegen;
 	assert.deepEqual(entfaellt(borin, aktualisiere(borin, weniger)).sort(), ['geschichte', 'sprachen']);

@@ -1,12 +1,20 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { Charakter } from '#lib/charakter.ts';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import Haken from '#lib/components/Haken.svelte';
+	import Stiftblatt from './Stiftblatt.svelte';
+	import Stiftseite from './Stiftseite.svelte';
 	import { datumText, sortiere, ueberschrift, type Notiz } from '#lib/notizen.ts';
 	import type { Schreiber } from '#lib/schreiber.svelte.ts';
+	import { gemerkteArt, merkeArt, type Schreibart } from '#lib/schreibart.ts';
 
 	let { schreiber, c }: { schreiber: Schreiber; c: Charakter } = $props();
 
+	/** Eine geöffnete Notiz zeigt, was in ihr steht, ein leeres Blatt das zuletzt Benutzte */
+	const passend = (x: Notiz): Schreibart => (x.text.trim() ? 'text' : x.striche?.length ? 'stift' : gemerkteArt());
+	let art = $state(untrack(() => passend(schreiber.notiz)));
+	let radieren = $state(false);
 	let loeschen = $state(false);
 	let feld: HTMLElement;
 	let n = $derived(schreiber.notiz);
@@ -25,8 +33,22 @@
 		};
 	});
 
+	function waehle(neu: Schreibart) {
+		art = neu;
+		radieren = false;
+		merkeArt(neu);
+	}
+
+	async function schliesse() {
+		await schreiber.schliesse();
+		art = gemerkteArt();
+		radieren = false;
+	}
+
 	async function oeffne(x: Notiz) {
 		await schreiber.oeffne(x);
+		art = passend(x);
+		radieren = false;
 		feld.scrollIntoView({ block: 'start' });
 	}
 </script>
@@ -35,10 +57,24 @@
 	<section class="blatt" bind:this={feld}>
 		<header>
 			<h2>{schreiber.id === undefined ? 'Neue Notiz' : 'Notiz'}</h2>
-			{#if schreiber.id !== undefined}<button onclick={() => schreiber.schliesse()}>Fertig</button>{/if}
+			{#if schreiber.id !== undefined}<button onclick={schliesse}>Fertig</button>{/if}
 		</header>
-		<!-- Normale, große Textfelder: Nur dort macht „Kritzeln“ auf dem iPad aus Handschrift Text -->
-		<textarea aria-label="Text der Notiz" placeholder="Was ist passiert?" bind:value={() => n.text, (text) => schreiber.aendere({ text })}></textarea>
+		<div class="art">
+			<button aria-pressed={art === 'text'} onclick={() => waehle('text')}>Text</button>
+			<button aria-pressed={art === 'stift' && !radieren} onclick={() => waehle('stift')}>Stift</button>
+			{#if art === 'stift'}
+				<button aria-pressed={radieren} onclick={() => (radieren = !radieren)}>Radierer</button>
+				<button disabled={!schreiber.kannZurueck} onclick={() => schreiber.nimmZurueck()}>Zurück</button>
+			{/if}
+		</div>
+		{#if art === 'stift'}
+			<Stiftseite {schreiber} {c} {radieren} />
+			{#if n.text.trim()}<p class="leise">Zu dieser Notiz gibt es auch Text.</p>{/if}
+		{:else}
+			<!-- Normale, große Textfelder: Nur dort macht „Kritzeln“ auf dem iPad aus Handschrift Text -->
+			<textarea aria-label="Text der Notiz" placeholder="Was ist passiert?" bind:value={() => n.text, (text) => schreiber.aendere({ text })}></textarea>
+			{#if n.striche?.length}<p class="leise">Zu dieser Notiz gibt es auch Handschrift.</p>{/if}
+		{/if}
 		<div class="felder">
 			<label>Titel <input type="text" autocomplete="off" placeholder="kann leer bleiben" bind:value={() => n.titel, (titel) => schreiber.aendere({ titel })} /></label>
 			<label>Datum <input type="date" bind:value={() => n.datum ?? '', (datum) => schreiber.aendere({ datum: datum || undefined })} /></label>
@@ -60,6 +96,7 @@
 			</header>
 			<p class="leise">{[datumText(x.datum), x.fuerGm ? 'für den GM freigegeben' : 'privat'].filter(Boolean).join(', ')}</p>
 			{#if x.text.trim() !== ueberschrift(x)}<p class="text">{x.text}</p>{/if}
+			{#if x.striche?.length}<Stiftblatt striche={x.striche} />{/if}
 		</article>
 	{/each}
 </div>
@@ -72,6 +109,7 @@
 			onclick={() => {
 				loeschen = false;
 				void schreiber.loesche();
+				art = gemerkteArt();
 			}}>Endgültig löschen</button
 		>
 	</div>
@@ -94,6 +132,24 @@
 		justify-content: space-between;
 		gap: 1rem;
 		min-height: 44px;
+	}
+	/* Bleibt beim Schreiben auf einer langen Seite erreichbar */
+	.art {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		padding-block: 0.5rem;
+		background: var(--mitternacht);
+	}
+	.art button {
+		padding-inline: 0.75rem;
+	}
+	.art button[aria-pressed='true'] {
+		color: var(--gold);
+		border-color: var(--gold);
 	}
 	textarea {
 		min-height: 9rem;
