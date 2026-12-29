@@ -1,0 +1,218 @@
+// Liest Zauber und Zustände aus dem deutschen SRD 5.1 (CC BY 4.0) nach src/lib/srd/.
+// Vorher: pdftohtml -xml -i SRD_CC_v5.1_DE.pdf srd   (Paket poppler-utils, Quelle in docs/regeln.md)
+// Aufruf: node scripts/srd-lesen.mjs srd.xml
+// Die englischen Namen stehen nicht im PDF und bleiben aus der vorhandenen zauber.json erhalten.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+
+const ZIEL = new URL('../src/lib/srd/', import.meta.url);
+const SEITEN = { listen: [114, 123], zauber: [123, 213], zustaende: [402, 403] };
+// Schriften im PDF
+const GROSS = new Set(['8', '12', '16']), NAME = '14', TITEL = '19', KOPF = '17', PUNKT = '23';
+const TABELLE = new Set(['10', '20', '25', '33']);
+const FUSS = new Set(['0', '1', '2']);
+
+const seiten = readFileSync(process.argv[2], 'utf8').split('<page number="').slice(1);
+const klar = (s) =>
+	s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\u00a0/g, ' ');
+
+/** Zeilen in Lesereihenfolge: Seite, linke Spalte, rechte Spalte */
+function zeilen([von, bis]) {
+	const alle = [];
+	for (let s = von; s <= bis; s++) {
+		const teile = [...seiten[s - 1].matchAll(/<text top="(\d+)" left="(\d+)" width="(\d+)" height="\d+" font="(\d+)"[^>]*>(.*?)<\/text>/g)]
+			.map(([, top, left, breite, font, text]) => ({ top: +top, left: +left, breite: +breite, font, text: klar(text) }))
+			.filter((t) => !FUSS.has(t.font));
+		for (const spalte of [teile.filter((t) => t.left < 460), teile.filter((t) => t.left >= 460)]) {
+			const rand = spalte === undefined ? 0 : spalte.length && spalte[0].left >= 460 ? 493 : 86;
+			let zeile;
+			for (const t of spalte.sort((a, b) => a.top - b.top || a.left - b.left)) {
+				if (zeile && t.top - zeile.top <= 5) zeile.teile.push(t);
+				else alle.push((zeile = { top: t.top, seite: s, rand, teile: [t] }));
+			}
+		}
+	}
+	for (const z of alle) {
+		z.teile.sort((a, b) => a.left - b.left);
+		z.roh = z.teile.map((t) => t.text).join('');
+		z.text = z.roh.replace(/\s+/g, ' ').trim();
+		z.font = z.teile.find((t) => t.text.trim())?.font;
+	}
+	return alle.filter((z) => z.text);
+}
+
+const getrennt = new Set();
+/** Zeilen verbinden. Ein Strich am Zeilenende vor Kleinbuchstaben ist eine Trennung, außer bei „Stärke- und“. */
+function verbinde(a, b) {
+	if (!a) return b;
+	if (!/[a-zäöüß]-$/i.test(a)) return `${a} ${b}`;
+	if (/^(und|oder|bzw)\b/.test(b)) return `${a} ${b}`;
+	const ganz = /^[a-zäöüß]/.test(b) ? a.slice(0, -1) + b : a + b;
+	getrennt.add(`${a.split(' ').at(-1)}|${b.split(' ')[0]}`);
+	return ganz;
+}
+
+/** Nur wenige Einträge haben Tabellen. Ihre Spalten sind im PDF nicht sauber getrennt, darum stehen sie hier. */
+const TABELLEN = {
+	Ausspähung: [
+		[['Wissen', 'Rettungswurf-Modifikator'], ['Aus zweiter Hand (du hast von dem Ziel gehört)', '+5'], ['Aus erster Hand (du hast das Ziel getroffen)', '+0'], ['Vertraut (du kennst das Ziel gut)', '−5']],
+		[['Verbindung', 'Rettungswurf-Modifikator'], ['Abbild oder Porträt', '−2'], ['Eigentum oder Kleidungsstück', '−4'], ['Körperteil, Haarsträhne, Fingernagel oder dergleichen', '−10']]
+	],
+	Erschaffung: [
+		[['Material', 'Wirkungsdauer'], ['Pflanzliches Material', '1 Tag'], ['Stein oder Kristall', '12 Stunden'], ['Edelmetalle', '1 Stunde'], ['Edelsteine', '10 Minuten'], ['Adamant oder Mithral', '1 Minute']]
+	],
+	'Gegenstände beleben': [
+		[
+			['Größe', 'TP', 'RK', 'Angriff', 'Str', 'Ges'],
+			['Winzig', '20', '18', '+8 auf Treffer, 1W4+4 Schaden', '4', '18'],
+			['Klein', '25', '16', '+6 auf Treffer, 1W8+2 Schaden', '6', '14'],
+			['Mittelgroß', '40', '13', '+5 auf Treffer, 2W6+1 Schaden', '10', '12'],
+			['Groß', '50', '10', '+6 auf Treffer, 2W10+2 Schaden', '14', '10'],
+			['Riesig', '80', '10', '+8 auf Treffer, 2W12+4 Schaden', '18', '6']
+		]
+	],
+	Teleportieren: [
+		[
+			['Vertrautheit', 'Unglück', 'Ähnliches Gebiet', 'Abseits des Zielorts', 'Am Zielort'],
+			['Dauerhafter Kreis', '−', '−', '−', '1–100'],
+			['Zugehöriger Gegenstand', '−', '−', '−', '1–100'],
+			['Sehr vertraut', '1–5', '6–13', '14–24', '25–100'],
+			['Beiläufig gesehen', '1–33', '34–43', '44–53', '54–100'],
+			['Einmal gesehen', '1–43', '44–53', '54–73', '74–100'],
+			['Beschreibung', '1–43', '44–53', '54–73', '74–100'],
+			['Falscher Zielort', '1–50', '51–100', '−', '−']
+		]
+	],
+	Wetterkontrolle: [
+		[['Stufe', 'Bedingung'], ['1', 'Wolkenlos'], ['2', 'Leicht bewölkt'], ['3', 'Bewölkt oder Bodennebel'], ['4', 'Regen, Hagel oder Schnee'], ['5', 'Starkregen, Hagelsturm oder Schneesturm']],
+		[['Stufe', 'Bedingung'], ['1', 'Unerträglich heiß'], ['2', 'Heiß'], ['3', 'Warm'], ['4', 'Kühl'], ['5', 'Kalt'], ['6', 'Arktisch kalt']],
+		[['Stufe', 'Bedingung'], ['1', 'Flaute'], ['2', 'Mäßiger Wind'], ['3', 'Starker Wind'], ['4', 'Starke Böen'], ['5', 'Sturm']]
+	],
+	Wiedergeburt: [
+		[
+			['W100', 'Volk'], ['1–4', 'Drachenblütiger'], ['5–8', 'Dunkelelf'], ['9–14', 'Felsengnom'], ['15–22', 'Gebirgszwerg'], ['23–26', 'Halbelf'],
+			['27–30', 'Halbork'], ['31–39', 'Hochelf'], ['40–48', 'Hügelzwerg'], ['49–56', 'Leichtfußhalbling'], ['57–76', 'Mensch'],
+			['77–84', 'Stämmiger Halbling'], ['85–88', 'Tiefling'], ['89–96', 'Waldelf'], ['97–100', 'Waldgnom']
+		]
+	],
+	Verwirrung: [
+		[
+			['W10', 'Verhalten'],
+			['1', 'Die Kreatur verwendet ihre gesamte Bewegungsrate, um sich in eine zufällige Richtung zu bewegen. Würfle dazu mit einem W8 und weise jeder Augenzahl eine Richtung zu. Die Kreatur führt in diesem Zug keine Aktion aus.'],
+			['2–6', 'Die Kreatur bewegt sich nicht und führt in diesem Zug keine Aktion aus.'],
+			['7–8', 'Die Kreatur muss ihre Aktion verwenden, um einen Nahkampfangriff gegen eine zufällig ausgewählte Kreatur in Reichweite auszuführen. Ist keine Kreatur in Reichweite, so unternimmt die Kreatur in ihrem Zug nichts.'],
+			['9–10', 'Die Kreatur kann normal agieren und sich bewegen.']
+		]
+	],
+	Erschöpfung: [
+		[['Stufe', 'Effekt'], ['1', 'Nachteil bei Attributswürfen'], ['2', 'Halbe Bewegungsrate'], ['3', 'Nachteil bei Angriffs- und Rettungswürfen'], ['4', 'Halbes Trefferpunktemaximum'], ['5', 'Bewegungsrate auf 0 reduziert'], ['6', 'Tod']]
+	]
+};
+
+function bloecke(name, zs) {
+	const aus = [];
+	let vorher;
+	for (const z of zs) {
+		const abstand = vorher && z.seite === vorher.seite && z.rand === vorher.rand ? z.top - vorher.top : 0;
+		const letzter = aus.at(-1);
+		if (TABELLE.has(z.font)) {
+			if (letzter?.roh) letzter.roh.push(z);
+			else aus.push({ roh: [z] });
+		} else if (z.font === PUNKT) {
+			const text = z.text.replace(/^•\s*/, '');
+			if (letzter?.liste) letzter.liste.push(text);
+			else aus.push({ liste: [text] });
+		} else if (z.font === TITEL) {
+			aus.push({ titel: z.text, text: '' });
+		} else if (z.font === KOPF) {
+			const kopf = z.teile.filter((t) => t.font === KOPF).map((t) => t.text).join('').trim();
+			aus.push({ titel: kopf, text: z.text.slice(kopf.length).trim() });
+		} else {
+			const neu = !letzter || letzter.roh || letzter.text === '' || /^\s{2}/.test(z.roh) || abstand > 22 || (letzter.liste && z.teile[0].left - z.rand < 8);
+			if (neu) aus.push(z.text);
+			else if (typeof letzter === 'string') aus[aus.length - 1] = verbinde(letzter, z.text);
+			else if (letzter.liste) letzter.liste.push(verbinde(letzter.liste.pop(), z.text));
+			else letzter.text = verbinde(letzter.text, z.text);
+		}
+		vorher = z;
+	}
+	const gefunden = aus.filter((b) => b.roh);
+	const erwartet = TABELLEN[name] ?? [];
+	// Stehen mehrere direkt untereinander, sind sie im PDF ein Stück
+	const einStueck = gefunden.length === 1 && erwartet.length > 0;
+	if (!einStueck && gefunden.length !== erwartet.length) throw new Error(`${name}: ${gefunden.length} Tabellen im PDF`);
+	return aus.flatMap((b) => (b.roh ? (einStueck ? erwartet : [erwartet[gefunden.indexOf(b)]]).map((t) => ({ tabelle: t })) : [b]));
+}
+
+/** Einträge mit eigener Überschrift, danach der Text bis zur nächsten */
+function eintraege(bereich) {
+	const aus = [];
+	for (const z of zeilen(bereich)) {
+		const letzter = aus.at(-1);
+		// Erschöpfung ist im PDF anders gesetzt: große Überschrift, der Text in der Schrift der Tabellen
+		if (bereich === SEITEN.zustaende) {
+			if (z.text === 'Erschöpfung') z.font = NAME;
+			else if (z.font !== NAME && letzter?.name === 'Erschöpfung' && !/^(Stufe|\d) /.test(z.text)) z.font = 'text';
+		}
+		if (GROSS.has(z.font)) {
+			// Überschrift des nächsten Kapitels
+			if (letzter) break;
+		} else if (z.font !== NAME) letzter?.zeilen.push(z);
+		else if (letzter && !letzter.zeilen.length) letzter.name = verbinde(letzter.name, z.text);
+		else aus.push({ name: z.text, zeilen: [] });
+	}
+	return aus;
+}
+
+const KLASSEN = { Barden: 'Barde', Druiden: 'Druide', Hexenmeisters: 'Hexenmeister', Klerikers: 'Kleriker', Magiers: 'Magier', Paladins: 'Paladin', Waldläufers: 'Waldläufer', Zauberers: 'Zauberer' };
+const klassen = new Map();
+let klasse;
+for (const z of zeilen(SEITEN.listen)) {
+	const neu = z.text.match(/^Zauber des (\S+)$/);
+	if (neu) klasse = KLASSEN[neu[1]];
+	else if (z.text.startsWith('Beschreibungen der')) break;
+	else if (klasse && z.font !== NAME) klassen.set(z.text, [...(klassen.get(z.text) ?? []), klasse]);
+}
+
+const SCHULEN = ['Bann', 'Beschwörung', 'Erkenntnis', 'Hervorrufung', 'Illusion', 'Nekromantie', 'Verwandlung', 'Verzauberung'];
+/** Fehler im PDF: Die Hütte steht in den Zauberlisten beim 3. Grad, und die englische Fassung nennt beides wie hier */
+const BERICHTIGT = { 'Winzige Hütte': { grad: 3 }, 'Einfache Illusion': { schule: 'Illusion' } };
+const FELDER = ['Zeitaufwand', 'Reichweite', 'Komponenten', 'Wirkungsdauer'];
+const vorhanden = existsSync(new URL('zauber.json', ZIEL)) ? JSON.parse(readFileSync(new URL('zauber.json', ZIEL), 'utf8')) : [];
+
+const zauber = eintraege(SEITEN.zauber).map(({ name, zeilen }) => {
+	const art = zeilen[0].text.match(/^(?:(\S+)zauber (\d)\. Grades|Zaubertrick de[rs] (\S+?))( \(Ritual\))?$/);
+	if (!art) throw new Error(`${name}: „${zeilen[0].text}“`);
+	const werte = [];
+	let i = 1;
+	// Umbrochene Zeilen gehören zum Feld davor. Nach der Wirkungsdauer nur eingerückte, dann beginnt der Text
+	for (; i < zeilen.length; i++) {
+		const { text, rand, teile } = zeilen[i];
+		const feld = FELDER[werte.length];
+		if (feld && text.startsWith(`${feld}:`)) werte.push(text.slice(feld.length + 1).trim());
+		else if (feld || (teile[0].left - rand >= 8 && !/^\s{2}/.test(zeilen[i].roh))) werte.push(verbinde(werte.pop(), text));
+		else break;
+	}
+	if (werte.length !== 4) throw new Error(`${name}: ${werte.length} Kopfzeilen`);
+	const [zeit, reichweite, komponenten, dauer] = werte;
+	return {
+		name,
+		en: vorhanden.find((z) => z.name === name)?.en ?? '',
+		grad: Number(art[2] ?? 0),
+		schule: SCHULEN.find((s) => (art[1] ?? art[3]).startsWith(s)),
+		...(art[4] ? { ritual: true } : {}),
+		zeit,
+		reichweite,
+		komponenten,
+		dauer,
+		klassen: klassen.get(name) ?? [],
+		...BERICHTIGT[name],
+		text: bloecke(name, zeilen.slice(i))
+	};
+});
+const zustaende = eintraege(SEITEN.zustaende).map(({ name, zeilen }) => ({ name, text: bloecke(name, zeilen) }));
+
+for (const [datei, liste] of Object.entries({ zauber, zustaende })) {
+	writeFileSync(new URL(`${datei}.json`, ZIEL), `[\n${liste.map((e) => JSON.stringify(e)).join(',\n')}\n]\n`);
+	console.log(`${datei}: ${liste.length}`);
+}
+if (process.env.TRENNUNGEN) console.log([...getrennt].join('  '));

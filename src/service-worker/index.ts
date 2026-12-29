@@ -13,7 +13,7 @@ const DATEIEN = [...immutable, ...assets].map((d) => pfad(d.path));
 const BEKANNT = new Set(DATEIEN);
 
 /** Seiten, die ohne Server auskommen: alles unter src/routes/(app) */
-const istAppSeite = (p: string) => p === '/' || p === '/import' || p.startsWith('/charakter/');
+const istAppSeite = (p: string) => p === '/' || p === '/import' || p === '/nachschlagen' || p.startsWith('/charakter/');
 
 self.addEventListener('install', (e) => {
 	e.waitUntil(caches.open(SPEICHER).then((c) => c.addAll([...DATEIEN, HUELLE].map((d) => new Request(d, { cache: 'reload' })))));

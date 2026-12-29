@@ -22,7 +22,8 @@ führen, auf Handy und iPad. Fällt das WLAN aus, geht es einfach weiter. Gewür
 - **Kämpfen:** Schaden und Heilung eintippen, Ressourcen und Trefferwürfel abhaken, Zustände und Todesrettung,
   kurze und lange Rast. Jeder Schritt lässt sich zurücknehmen.
 - **Zaubern:** „Wirken“ zieht den Platz ab und merkt sich die Konzentration, auch mit höherem Platz oder Paktplatz.
-- **Nachschlagen:** Übungsbonus, Rettungswürfe, Fertigkeiten und Zauber-SG rechnet die App aus.
+- **Werte ablesen:** Übungsbonus, Rettungswürfe, Fertigkeiten und Zauber-SG rechnet die App aus.
+- **Regeln lesen:** alle Zauber und Zustände aus dem freien SRD 5.1 auf Deutsch, durchsuchbar und direkt aus dem Bogen.
 - **Mitschreiben:** Notizen speichern von selbst. Auf dem iPad stehen sie quer neben dem Bogen, mit großen Feldern
   für den Stift.
 - **Runden:** GMs laden ihre Spieler per Link ein, sehen TP, Konzentration und Zustände aller Charaktere und lesen in
@@ -118,4 +119,8 @@ Vor einem Pull Request: `npm run schutz`, `npm run check`, `npm test` und `npm r
 ## Lizenz
 
 [Apache License 2.0](LICENSE). Inoffizielles Fanprojekt, nicht mit Wizards of the Coast verbunden. Das Repo enthält
-keine Texte aus Regelbüchern. Die Schriften Cinzel und Fira Sans stehen unter der SIL Open Font License 1.1.
+keine Texte aus gekauften Regelbüchern. Dieses Werk
+enthält Material aus dem Systemreferenzdokument 5.1 („SRD 5.1”) von Wizards of the Coast LLC, das unter
+https://dnd.wizards.com/de/resources/systems-reference-document verfügbar ist. Das SRD 5.1 ist lizenziert gemäß der Lizenz
+Creative Commons Namensnennung 4.0 International, die unter https://creativecommons.org/licenses/by/4.0/legalcode.de
+verfügbar ist. Die Texte liegen in `src/lib/srd/`, ausgewählt und neu gegliedert. Die Schriften Cinzel und Fira Sans stehen unter der SIL Open Font License 1.1.
