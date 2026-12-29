@@ -100,7 +100,7 @@
 		font-size: 1.2rem;
 		font-weight: 600;
 	}
-	@media (min-width: 56rem) {
+	@container bogen (min-width: 50rem) {
 		header {
 			grid-template-columns: 1fr minmax(24rem, 30rem);
 			align-items: center;

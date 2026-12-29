@@ -117,7 +117,7 @@
 	.text {
 		margin-top: 0.5rem;
 	}
-	@media (min-width: 56rem) {
+	@container bogen (min-width: 50rem) {
 		.mehr {
 			columns: 2;
 			column-gap: 2rem;

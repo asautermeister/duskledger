@@ -59,11 +59,11 @@ nicht würfelt.
   „Zurücknehmen“ Schritt für Schritt zurück, solange kein anderes Gerät den Spielstand geändert hat (fehlt im Entwurf).
 - **Zauber:** nach Grad, „Wirken“ zieht Platz oder Ressource ab und setzt Konzentration; höheren Platz wählbar (aufklappen)
 - **Werte:** Attribute, Rettungswürfe, alle Fertigkeiten
-- **Notizen:** Datum, Text, Freigabe für den GM
+- **Notizen:** Text, Titel, Datum, Freigabe für den GM. Oben steht immer ein leeres Blatt, gespeichert wird beim Schreiben
 - **Mehr** (fehlt im Entwurf): Merkmale, Ausrüstung, Münzen, Geschichte, Persönlichkeit
 - **Bearbeiten:** eine Maske für alle Felder, auch zum Neuanlegen. Geprüft wird beim Speichern. Übernommen wird nur, was in
   der Maske geändert wurde, der Spielstand von anderen Geräten bleibt. Zustände setzt man in der Kampfansicht
-- **iPad quer:** links der Bogen, rechts dauerhaft die Notizen
+- **iPad quer:** links der Bogen, rechts dauerhaft die Notizen (ab 64rem Breite, der Reiter entfällt dann)
 - **GM:** Übersicht der Runde mit TP und Konzentration, Bogen nur lesend
 
 ### Handschrift

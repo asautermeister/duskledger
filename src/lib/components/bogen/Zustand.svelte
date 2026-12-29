@@ -42,7 +42,7 @@
 		margin: 0.75rem 0 0;
 		color: var(--glut-hell);
 	}
-	@media (min-width: 56rem) {
+	@container bogen (min-width: 50rem) {
 		.konzentration {
 			margin: 0.75rem 0 0;
 			border-radius: 0.5rem;
