@@ -25,8 +25,9 @@ function form(s: S, pfad = ''): unknown {
 		if (s.patternProperties) {
 			const [typ] = Object.values(s.patternProperties);
 			felder = Object.fromEntries(s.required.map((k: string) => [k, typ]));
-		} else if (s.propertyNames?.enum) {
-			felder = Object.fromEntries(s.propertyNames.enum.map((k: string) => [k, s.additionalProperties]));
+		} else if (s.propertyNames?.enum || s.propertyNames?.$ref) {
+			const namen = s.propertyNames.$ref ? amtlich.$defs[s.propertyNames.$ref.split('/').pop()] : s.propertyNames;
+			felder = Object.fromEntries(namen.enum.map((k: string) => [k, s.additionalProperties]));
 		} else if (typeof s.additionalProperties === 'object') {
 			return { typ: 'object', beliebig: form(s.additionalProperties, `${pfad}.*`) };
 		} else {

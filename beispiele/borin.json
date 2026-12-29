@@ -51,7 +51,15 @@
   "ausruestung": [
     { "name": "Kettenpanzer" },
     { "name": "Schild" },
-    { "name": "Runenlinse", "eingestimmt": true, "notiz": "Leicht gesprungen" },
+    {
+      "name": "Runenlinse",
+      "angelegt": true,
+      "einstimmung": true,
+      "eingestimmt": true,
+      "seltenheit": "ungewöhnlich",
+      "wirkung": { "vorteil": ["Ermittlungen"] },
+      "notiz": "Leicht gesprungen"
+    },
     { "name": "Fackel", "menge": 5 }
   ],
   "muenzen": { "PM": 0, "GM": 42, "EM": 0, "SM": 7, "KM": 12 },

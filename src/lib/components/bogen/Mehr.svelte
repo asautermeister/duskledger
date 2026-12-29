@@ -1,9 +1,10 @@
 <script lang="ts">
 	import type { Charakter } from '#lib/charakter.ts';
-	import GegenstandRegel from '#lib/components/nachschlagen/GegenstandRegel.svelte';
 	import MerkmalRegel from '#lib/components/nachschlagen/MerkmalRegel.svelte';
+	import Ausruestung from './Ausruestung.svelte';
 
-	let { c }: { c: Charakter } = $props();
+	/** Ohne `aendere` nur zum Lesen */
+	let { c, aendere }: { c: Charakter; aendere?: (tu: (jetzt: Charakter) => Charakter) => Promise<void> } = $props();
 
 	const MUENZEN = ['PM', 'GM', 'EM', 'SM', 'KM'] as const;
 	let muenzen = $derived(MUENZEN.flatMap((m) => (c.muenzen?.[m] ? [`${c.muenzen[m]} ${m}`] : [])).join(', '));
@@ -42,6 +43,7 @@
 {/snippet}
 
 <div class="mehr">
+	<Ausruestung {c} {muenzen} {aendere} />
 	{#if c.merkmale?.length}
 		<section>
 			<h2>Merkmale</h2>
@@ -49,18 +51,6 @@
 				<div class="eintrag">
 					<h3><MerkmalRegel name={m.name} klassen={c.klassen.map((k) => k.klasse)} /> {#if m.quelle}<small>{m.quelle}</small>{/if}</h3>
 					<p>{m.text}</p>
-				</div>
-			{/each}
-		</section>
-	{/if}
-	{#if c.ausruestung?.length || muenzen}
-		<section>
-			<h2>Ausrüstung</h2>
-			{#if muenzen}<p class="eintrag">Münzen: <strong>{muenzen}</strong></p>{/if}
-			{#each c.ausruestung ?? [] as a, i (i)}
-				<div class="eintrag">
-					<h3>{#if a.menge !== undefined && a.menge !== 1}{`${a.menge}× `}{/if}<GegenstandRegel name={a.name}>{a.name}{#snippet sonst()}{a.name}{/snippet}</GegenstandRegel> {#if a.eingestimmt}<small class="eingestimmt">eingestimmt</small>{/if}</h3>
-					{#if a.notiz}<p>{a.notiz}</p>{/if}
 				</div>
 			{/each}
 		</section>
@@ -105,9 +95,6 @@
 	}
 	small {
 		margin-left: 0.25rem;
-	}
-	.eingestimmt {
-		color: var(--lila-hell);
 	}
 	dl {
 		margin: 0;

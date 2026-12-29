@@ -10,7 +10,7 @@
 	let werte = $derived.by((): { kurz: string; lang: string; wert: string | number }[] => {
 		const w = berechne(c);
 		return [
-			{ kurz: 'RK', lang: 'Rüstungsklasse', wert: c.rk ?? '–' },
+			{ kurz: 'RK', lang: 'Rüstungsklasse', wert: w.rk ?? '–' },
 			{ kurz: 'Init', lang: 'Initiative', wert: mitVorzeichen(w.initiative) },
 			...(w.zauberSg === null ? [] : [{ kurz: 'SG', lang: 'Zauber-SG', wert: w.zauberSg }]),
 			{ kurz: 'Passiv', lang: 'Passive Wahrnehmung', wert: w.passiveWahrnehmung }

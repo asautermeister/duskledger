@@ -62,7 +62,7 @@
 				{:else if gezeigt === 'notizen'}
 					<Notizen {schreiber} {c} />
 				{:else}
-					<Mehr {c} />
+					<Mehr {c} aendere={(tu) => geraet.aendere(params.id, tu)} />
 					<Stufenaufstieg {c} bearbeiten="/charakter/{params.id}/bearbeiten" />
 				{/if}
 				{#if BEARBEITEN[gezeigt]}

@@ -45,7 +45,8 @@ const EINTRAEGE: Record<string, (e: unknown) => string> = {
 	sprachen: nachWert,
 	uebung: nachWert,
 	rettungswuerfe: nachWert,
-	zustaende: nachWert
+	zustaende: nachWert,
+	vorteil: nachWert
 };
 /** Zahlen je Zaubergrad, Fehlendes ist 0 */
 const JE_GRAD = ['plaetze', 'plaetzeVerbraucht'];

@@ -5,6 +5,9 @@
 - `alleskoenner`: sonst halber Übungsbonus, abgerundet, auf ungeübte Attributswürfe, auch auf Initiative
 - Passive Wahrnehmung: 10 + Wahrnehmung; Zauber-SG: 8 + Übungsbonus + Modifikator; Zauberangriff ohne die 8
 - Kritischer Treffer: nur die Schadenswürfel doppelt, auch beim Zusatzschaden
+- Gegenstände: Boni wirken angelegt und, falls nötig, eingestimmt, und zählen alle zusammen. Ein Attribut wird auf den höchsten
+  Wert angehoben, wer mehr hat, behält es. Vorteil steht nur dabei und ändert auch die passive Wahrnehmung nicht.
+  Höchstens drei Einstimmungen, die App warnt nur
 - Schaden zieht zuerst temporäre TP ab. Bei 0 TP endet Konzentration
 - Konzentration bei Schaden: KON-Rettungswurf gegen SG 10 oder halben Schaden, der höhere Wert → nur Hinweis zeigen.
   Zählt auch, wenn temporäre TP den Schaden abfangen
@@ -17,7 +20,7 @@
 - Lange Rast: TP, Zauberplätze, Ressourcen `kurz` und `lang`, halbe Trefferwürfel (abgerundet, mindestens 1, die
   größten zuerst). Temporäre TP und Konzentration enden. Erschöpfung nur als Hinweis
 
-Umgesetzt in `src/lib/werte.ts` und `src/lib/spielstand.ts`.
+Umgesetzt in `src/lib/werte.ts`, `src/lib/gegenstaende.ts` und `src/lib/spielstand.ts`.
 
 ## Kontrollwerte
 | | Mira (`beispiele/mira.json`) | Borin (`beispiele/borin.json`) |

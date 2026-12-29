@@ -15,12 +15,13 @@ export function sichtFuerGm(c: Charakter): Charakter {
 /** Eine Zeile in der Übersicht des GM */
 export function kurzfassung(c: Charakter) {
 	const s = leseStand(c);
+	const w = berechne(c);
 	return {
 		name: c.name,
 		volk: c.volk,
 		klassen: klassenText(c),
-		rk: c.rk ?? null,
-		passiv: berechne(c).passiveWahrnehmung,
+		rk: w.rk,
+		passiv: w.passiveWahrnehmung,
 		tpMax: c.tp.max,
 		...s
 	};
