@@ -11,6 +11,7 @@
 	import Auswahl from './Auswahl.svelte';
 	import Eintraege from './Eintraege.svelte';
 	import Feld from './Feld.svelte';
+	import GegenstandFelder from './GegenstandFelder.svelte';
 	import PortraitFeld from './PortraitFeld.svelte';
 
 	/** `speichere` gibt die Adresse zurück, zu der es danach geht, oder einen Fehler */
@@ -225,11 +226,8 @@
 			{/snippet}
 		</Eintraege>
 		<Eintraege titel="Ausrüstung" einzahl="Gegenstand" bind:eintraege={e.ausruestung} name={(a) => a.name} neu={(): (typeof e.ausruestung)[number] => ({ name: '' })}>
-			{#snippet felder(a)}
-				<div class="breit"><Feld label="Name" bind:value={a.name} /></div>
-				<Feld label="Menge" art="zahl" platzhalter="1" bind:value={a.menge} />
-				<Haken label="Eingestimmt" bind:checked={a.eingestimmt} />
-				<div class="breit"><Feld label="Notiz" bind:value={a.notiz} /></div>
+			{#snippet felder(_, i)}
+				<div class="breit"><GegenstandFelder bind:a={e.ausruestung[i]} /></div>
 			{/snippet}
 		</Eintraege>
 		<h3>Münzen</h3>

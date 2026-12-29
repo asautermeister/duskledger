@@ -61,7 +61,7 @@
 				{:else if gezeigt === 'notizen'}
 					<Notizen {schreiber} {c} />
 				{:else}
-					<Mehr {c} />
+					<Mehr {c} aendere={(tu) => geraet.aendere(params.id, tu)} />
 				{/if}
 				{#if BEARBEITEN[gezeigt]}
 					<a class="knopf bearbeiten" href="/charakter/{params.id}/bearbeiten#{gezeigt}">{BEARBEITEN[gezeigt]}</a>

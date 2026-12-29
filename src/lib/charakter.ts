@@ -31,6 +31,8 @@ export const FERTIGKEITEN = {
 export type Fertigkeit = keyof typeof FERTIGKEITEN;
 export const FERTIGKEIT_NAMEN = Object.keys(FERTIGKEITEN) as Fertigkeit[];
 
+export const SELTENHEITEN = ['gewöhnlich', 'ungewöhnlich', 'selten', 'sehr selten', 'legendär', 'Artefakt'] as const;
+
 const text = z.string();
 const zahl = z.int();
 const janein = z.boolean();
@@ -39,6 +41,32 @@ const attribut = z.enum(ATTRIBUTE);
 function ausSchluesseln<K extends string, T extends z.ZodType>(schluessel: readonly K[], typ: T) {
 	return Object.fromEntries(schluessel.map((s) => [s, typ])) as Record<K, T>;
 }
+
+/** Ein Eintrag in `ausruestung` */
+export const gegenstandSchema = z.strictObject({
+	name: text,
+	menge: zahl.optional(),
+	angelegt: janein.optional(),
+	einstimmung: janein.optional(),
+	eingestimmt: janein.optional(),
+	seltenheit: z.enum(SELTENHEITEN).optional(),
+	wirkung: z
+		.strictObject({
+			rk: zahl.optional(),
+			rettungswuerfe: zahl.optional(),
+			initiative: zahl.optional(),
+			zauberSg: zahl.optional(),
+			zauberangriff: zahl.optional(),
+			fertigkeiten: z.strictObject(ausSchluesseln(FERTIGKEIT_NAMEN, zahl.optional())).optional(),
+			vorteil: z
+				.array(z.enum(FERTIGKEIT_NAMEN))
+				.refine((l) => new Set(l).size === l.length, 'enthält einen Eintrag doppelt')
+				.optional(),
+			attribute: z.strictObject(ausSchluesseln(ATTRIBUTE, zahl.min(1).max(30).optional())).optional()
+		})
+		.optional(),
+	notiz: text.optional()
+});
 
 export const charakterSchema = z.strictObject({
 	format: z.literal('charakter-v1'),
@@ -113,9 +141,7 @@ export const charakterSchema = z.strictObject({
 		})
 		.optional(),
 	merkmale: z.array(z.strictObject({ name: text, text, quelle: text.optional() })).optional(),
-	ausruestung: z
-		.array(z.strictObject({ name: text, menge: zahl.optional(), eingestimmt: janein.optional(), notiz: text.optional() }))
-		.optional(),
+	ausruestung: z.array(gegenstandSchema).optional(),
 	muenzen: z.strictObject(ausSchluesseln(['PM', 'GM', 'EM', 'SM', 'KM'], zahl.optional())).optional(),
 	sprachen: z.array(text).optional(),
 	uebung: z.array(text).optional(),
@@ -144,6 +170,8 @@ export const charakterSchema = z.strictObject({
 });
 
 export type Charakter = z.output<typeof charakterSchema>;
+export type Ausruestung = NonNullable<Charakter['ausruestung']>[number];
+export type Wirkung = NonNullable<Ausruestung['wirkung']>;
 
 export type Pruefung =
 	| {

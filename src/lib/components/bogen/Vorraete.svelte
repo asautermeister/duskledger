@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Bogen } from '#lib/bogen.svelte.ts';
+	import { attributWerte } from '#lib/gegenstaende.ts';
 	import type { Charakter } from '#lib/charakter.ts';
 	import { gibZurueck, leseVorrat, verbrauche, type Vorrat } from '#lib/spielstand.ts';
 	import { mitVorzeichen, modifikator } from '#lib/werte.ts';
@@ -12,7 +13,7 @@
 
 	let zeilen = $derived.by(() => {
 		const pakt = c.zauber?.paktplaetze;
-		const kon = modifikator(c.attribute.KON);
+		const kon = modifikator(attributWerte(c).KON);
 		const alle: { v: Vorrat; name: string; magie?: boolean }[] = [
 			...(c.ressourcen ?? []).map((r) => ({ v: { art: 'ressource', name: r.name } as const, name: r.wuerfel ? `${r.name}, ${r.wuerfel}` : r.name })),
 			...(c.zauber?.plaetze ?? []).map((_, i) => ({ v: { art: 'platz', grad: i + 1 } as const, name: `Zauberplätze Grad ${i + 1}`, magie: true })),

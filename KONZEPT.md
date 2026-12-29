@@ -69,7 +69,9 @@ nicht würfelt.
 - **Zauber:** nach Grad, „Wirken“ zieht Platz oder Ressource ab und setzt Konzentration; höheren Platz wählbar (aufklappen)
 - **Werte:** Attribute, Rettungswürfe, alle Fertigkeiten
 - **Notizen:** Text, Titel, Datum, Freigabe für den GM. Oben steht immer ein leeres Blatt, gespeichert wird beim Schreiben
-- **Mehr** (fehlt im Entwurf): Merkmale, Ausrüstung, Münzen, Geschichte, Persönlichkeit
+- **Mehr** (fehlt im Entwurf): Ausrüstung, Münzen, Merkmale, Geschichte, Persönlichkeit
+- **Gegenstände:** in „Mehr“ hinzufügen, ändern, entfernen, anlegen und einstimmen. Ihre Wirkung (RK, Rettungswürfe, Fertigkeiten,
+  Vorteil, Attribute, Zauber) rechnet der Bogen ein, „Werte“ nennt, woher sie kommt
 - **Nachschlagen** (`/nachschlagen`): Zauber, Zustände, Kampfregeln, Klassen und Ausrüstung aus dem SRD 5.1, mit Suche, Bereich, Klasse und Grad.
   Im Bogen öffnet „Regeltext“ den Zauber oder die Waffe, ein Tipp auf Zustand, Klassenmerkmal oder Gegenstand dessen Regeln, sofern es sie im SRD gibt. „Kampfregeln“ in der Kampfansicht zeigt Aktionen, Deckung, Ringen und den Rest des Kapitels. Alles auch offline
 - **Bearbeiten:** eine Maske für alle Felder, auch zum Neuanlegen. Geprüft wird beim Speichern. Übernommen wird nur, was in

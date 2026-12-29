@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { ATTRIBUTE, FERTIGKEITEN, FERTIGKEIT_NAMEN, type Attribut, type Charakter } from '#lib/charakter.ts';
+	import { wirkt, wirkungText } from '#lib/gegenstaende.ts';
 	import { berechne, mitVorzeichen } from '#lib/werte.ts';
 
 	let { c }: { c: Charakter } = $props();
 	let w = $derived(berechne(c));
+	let gegenstaende = $derived((c.ausruestung ?? []).filter((a) => wirkt(a) && wirkungText(a.wirkung)));
 
 	const NAMEN: Record<Attribut, string> = { STR: 'Stärke', GES: 'Geschick', KON: 'Konstitution', INT: 'Intelligenz', WEI: 'Weisheit', CHA: 'Charisma' };
 	const UEBUNG = { geuebt: 'geübt', expertise: 'Expertise' };
@@ -18,7 +20,7 @@
 				<div class="attribut">
 					<span class="leise">{NAMEN[a]}</span>
 					<strong>{mitVorzeichen(w.modifikatoren[a])}</strong>
-					<span class="leise">Wert {c.attribute[a]}</span>
+					<span class="leise">Wert {w.attribute[a]}</span>
 					<span class={['rettung', c.rettungswuerfe?.includes(a) && 'geuebt']}>
 						<abbr title="Rettungswurf">RW</abbr>
 						{mitVorzeichen(w.rettungswuerfe[a])}{#if c.rettungswuerfe?.includes(a)}<span class="nur-vorlesen">, geübt</span>{/if}
@@ -32,6 +34,12 @@
 			<div><dt>Passive Wahrnehmung</dt><dd>{w.passiveWahrnehmung}</dd></div>
 			{#if c.bewegung}<div><dt>Bewegung</dt><dd>{c.bewegung}</dd></div>{/if}
 		</dl>
+		{#if gegenstaende.length}
+			<h2>Eingerechnete Gegenstände</h2>
+			<dl class="liste">
+				{#each gegenstaende as a, i (i)}<div class="gegenstand"><dt>{a.name}</dt><dd>{wirkungText(a.wirkung)}</dd></div>{/each}
+			</dl>
+		{/if}
 	</section>
 	<section>
 		<h2>Fertigkeiten, W20 plus Bonus</h2>
@@ -39,7 +47,7 @@
 			{#each fertigkeiten as f (f)}
 				{const art = $derived(c.fertigkeiten?.[f])}
 				<div>
-					<dt>{f} <small>{FERTIGKEITEN[f]}{art ? `, ${UEBUNG[art]}` : ''}</small></dt>
+					<dt>{f} <small>{FERTIGKEITEN[f]}{art ? `, ${UEBUNG[art]}` : ''}</small>{#if w.vorteile[f]}<small class="vorteil">Vorteil durch {w.vorteile[f].join(', ')}</small>{/if}</dt>
 					<dd>{mitVorzeichen(w.fertigkeiten[f])}</dd>
 				</div>
 			{/each}
@@ -105,6 +113,18 @@
 		margin: 0;
 		font-size: 1.15rem;
 		font-weight: 600;
+	}
+	.vorteil {
+		display: block;
+		margin: 0;
+		color: var(--lila-hell);
+	}
+	.gegenstand {
+		padding-block: 0.4rem;
+	}
+	.gegenstand dd {
+		font-size: 1rem;
+		text-align: right;
 	}
 	@container bogen (min-width: 50rem) {
 		.werte {

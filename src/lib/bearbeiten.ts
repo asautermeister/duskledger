@@ -1,5 +1,6 @@
-import { ATTRIBUTE, pruefeCharakter, type Charakter } from './charakter.ts';
+import { ATTRIBUTE, pruefeCharakter, type Ausruestung, type Charakter } from './charakter.ts';
 import { fuehreZusammen } from './abgleich.ts';
+import { setzeGegenstand } from './gegenstaende.ts';
 import { passeTpAn } from './import.ts';
 
 /**
@@ -124,7 +125,9 @@ const NAMEN: Record<string, string> = {
 	attribute: 'Attribute', rk: 'RK', tp: 'TP', max: 'Anzahl', initiativeBonus: 'Bonus auf Initiative', angriffe: 'Angriffe',
 	bonus: 'Bonus', schaden: 'Schaden', trefferZusatz: 'Zusatz nach dem Treffer', ressourcen: 'Ressourcen', erholung: 'Erholung',
 	zauber: 'Zauber', plaetze: 'Zauberplätze', paktplaetze: 'Paktplätze', grad: 'Grad', anzahl: 'Anzahl', liste: 'Zauberliste',
-	merkmale: 'Merkmale', text: 'Text', ausruestung: 'Ausrüstung', menge: 'Menge', muenzen: 'Münzen', portrait: 'Porträt'
+	merkmale: 'Merkmale', text: 'Text', ausruestung: 'Ausrüstung', menge: 'Menge', muenzen: 'Münzen', portrait: 'Porträt',
+	wirkung: 'Wirkung', rettungswuerfe: 'Rettungswürfe', initiative: 'Initiative', zauberSg: 'Zauber-SG', zauberangriff: 'Zauberangriff',
+	fertigkeiten: 'Fertigkeiten'
 };
 const lesbar = (fehler: string) => {
 	const [pfad, ...rest] = fehler.split(': ');
@@ -138,6 +141,12 @@ export function pruefeEntwurf(entwurf: Entwurf, vorher?: Charakter): Fertig {
 	if (!p.ok) return { ok: false, fehler: p.fehler.map(lesbar) };
 	const stand = vorher && passeTpAn(vorher, p.charakter.tp.max, p.charakter.stand);
 	return { ok: true, charakter: stand ? { ...p.charakter, stand } : p.charakter };
+}
+
+/** Einen einzelnen Gegenstand aus dem Bogen heraus speichern. Ohne `stelle` kommt er neu dazu. */
+export function pruefeGegenstand(c: Charakter, g: Ausruestung, stelle?: number): Fertig {
+	const p = pruefeEntwurf(alsEntwurf(setzeGegenstand(c, g, stelle)), c);
+	return p.ok ? p : { ok: false, fehler: p.fehler.map((f) => f.replace(/^Ausrüstung, \d+\. Eintrag, /, '')) };
 }
 
 /** Was in der Maske geändert wurde, in den jetzigen Stand übernehmen. Der kann sich inzwischen geändert haben. */

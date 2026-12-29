@@ -30,11 +30,11 @@
     "rettungswuerfe": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/attribut" } },
     "fertigkeiten": {
       "type": "object",
-      "propertyNames": { "enum": ["Akrobatik", "Arkane Kunde", "Athletik", "Auftreten", "Einschüchtern", "Ermittlungen", "Fingerfertigkeit", "Geschichte", "Heilkunde", "Heimlichkeit", "Motiv erkennen", "Mit Tieren umgehen", "Naturkunde", "Religion", "Täuschen", "Überlebenskunst", "Überzeugen", "Wahrnehmung"] },
+      "propertyNames": { "$ref": "#/$defs/fertigkeit" },
       "additionalProperties": { "enum": ["geuebt", "expertise"] }
     },
     "alleskoenner": { "type": "boolean", "default": false },
-    "rk": { "type": "integer" },
+    "rk": { "description": "Ohne die Wirkung aus ausruestung", "type": "integer" },
     "initiativeBonus": { "type": "integer", "default": 0 },
     "bewegung": { "type": "string" },
     "tp": { "oneOf": [
@@ -69,7 +69,21 @@
           "kostet": { "description": "Name einer Ressource statt eines Zauberplatzes (z. B. Volkszauber)", "type": "string" },
           "quelle": { "type": "string" } } } } } },
     "merkmale": { "type": "array", "items": { "type": "object", "required": ["name", "text"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "text": { "type": "string" }, "quelle": { "type": "string" } } } },
-    "ausruestung": { "type": "array", "items": { "type": "object", "required": ["name"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "menge": { "type": "integer" }, "eingestimmt": { "type": "boolean" }, "notiz": { "type": "string" } } } },
+    "ausruestung": { "type": "array", "items": { "type": "object", "required": ["name"], "additionalProperties": false, "properties": {
+      "name": { "type": "string" }, "menge": { "type": "integer" },
+      "angelegt": { "description": "Getragen oder in der Hand. Nur dann zählt die Wirkung", "type": "boolean", "default": false },
+      "einstimmung": { "description": "Braucht Einstimmung. Dann zählt die Wirkung nur, wenn er auch eingestimmt ist", "type": "boolean", "default": false },
+      "eingestimmt": { "type": "boolean", "default": false },
+      "seltenheit": { "enum": ["gewöhnlich", "ungewöhnlich", "selten", "sehr selten", "legendär", "Artefakt"] },
+      "wirkung": { "description": "Was die App einrechnet. Alles andere gehört in notiz", "type": "object", "additionalProperties": false, "properties": {
+        "rk": { "description": "Bonus, zählt zu rk dazu", "type": "integer" },
+        "rettungswuerfe": { "description": "Bonus auf alle Rettungswürfe", "type": "integer" },
+        "initiative": { "type": "integer" }, "zauberSg": { "type": "integer" }, "zauberangriff": { "type": "integer" },
+        "fertigkeiten": { "description": "Bonus je Fertigkeit", "type": "object", "propertyNames": { "$ref": "#/$defs/fertigkeit" }, "additionalProperties": { "type": "integer" } },
+        "vorteil": { "description": "Vorteil auf Würfe mit diesen Fertigkeiten", "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/fertigkeit" } },
+        "attribute": { "description": "Attribut wird auf diesen Wert angehoben, falls es niedriger ist", "type": "object", "additionalProperties": false, "properties": { "STR": { "type": "integer", "minimum": 1, "maximum": 30 }, "GES": { "type": "integer", "minimum": 1, "maximum": 30 }, "KON": { "type": "integer", "minimum": 1, "maximum": 30 }, "INT": { "type": "integer", "minimum": 1, "maximum": 30 }, "WEI": { "type": "integer", "minimum": 1, "maximum": 30 }, "CHA": { "type": "integer", "minimum": 1, "maximum": 30 } } }
+      } },
+      "notiz": { "type": "string" } } } },
     "muenzen": { "type": "object", "additionalProperties": false, "properties": { "PM": { "type": "integer" }, "GM": { "type": "integer" }, "EM": { "type": "integer" }, "SM": { "type": "integer" }, "KM": { "type": "integer" } } },
     "sprachen": { "type": "array", "items": { "type": "string" } },
     "uebung": { "description": "Rüstung, Waffen, Werkzeuge", "type": "array", "items": { "type": "string" } },
@@ -88,5 +102,8 @@
       "todeswuerfe": { "type": "object", "additionalProperties": false, "properties": { "erfolge": { "type": "integer" }, "fehlschlaege": { "type": "integer" } } },
       "zustaende": { "type": "array", "items": { "type": "string" } } } }
   },
-  "$defs": { "attribut": { "enum": ["STR", "GES", "KON", "INT", "WEI", "CHA"] } }
+  "$defs": {
+    "attribut": { "enum": ["STR", "GES", "KON", "INT", "WEI", "CHA"] },
+    "fertigkeit": { "enum": ["Akrobatik", "Arkane Kunde", "Athletik", "Auftreten", "Einschüchtern", "Ermittlungen", "Fingerfertigkeit", "Geschichte", "Heilkunde", "Heimlichkeit", "Motiv erkennen", "Mit Tieren umgehen", "Naturkunde", "Religion", "Täuschen", "Überlebenskunst", "Überzeugen", "Wahrnehmung"] }
+  }
 }
