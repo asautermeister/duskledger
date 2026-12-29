@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Bogen } from '#lib/bogen.svelte.ts';
 	import type { Charakter } from '#lib/charakter.ts';
+	import Haken from '#lib/components/Haken.svelte';
 	import { heile, leseStand, schaden, setzeTemporaereTp, stabilisiere, todeswurf } from '#lib/spielstand.ts';
 
 	let { bogen, c }: { bogen: Bogen; c: Charakter } = $props();
@@ -57,7 +58,7 @@
 		</div>
 	{/if}
 	{#if s.tp === 0 && s.lage !== 'tot'}
-		<label class="haken"><input type="checkbox" bind:checked={kritisch} /> Schaden durch kritischen Treffer</label>
+		<Haken label="Schaden durch kritischen Treffer" bind:checked={kritisch} />
 	{/if}
 </section>
 
@@ -147,17 +148,5 @@
 	}
 	.breit {
 		grid-column: 1 / -1;
-	}
-	.haken {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		min-height: 44px;
-		font-weight: 400;
-	}
-	.haken input {
-		width: 1.5rem;
-		min-height: 1.5rem;
-		accent-color: var(--gold);
 	}
 </style>

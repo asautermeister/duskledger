@@ -60,7 +60,9 @@ nicht würfelt.
 - **Zauber:** nach Grad, „Wirken“ zieht Platz oder Ressource ab und setzt Konzentration; höheren Platz wählbar (aufklappen)
 - **Werte:** Attribute, Rettungswürfe, alle Fertigkeiten
 - **Notizen:** Datum, Text, Freigabe für den GM
-- **Mehr** (fehlt im Entwurf): Merkmale, Ausrüstung, Münzen, Geschichte, Persönlichkeit; Bearbeiten-Maske
+- **Mehr** (fehlt im Entwurf): Merkmale, Ausrüstung, Münzen, Geschichte, Persönlichkeit
+- **Bearbeiten:** eine Maske für alle Felder, auch zum Neuanlegen. Geprüft wird beim Speichern. Übernommen wird nur, was in
+  der Maske geändert wurde, der Spielstand von anderen Geräten bleibt. Zustände setzt man in der Kampfansicht
 - **iPad quer:** links der Bogen, rechts dauerhaft die Notizen
 - **GM:** Übersicht der Runde mit TP und Konzentration, Bogen nur lesend
 

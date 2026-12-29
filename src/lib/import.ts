@@ -10,6 +10,14 @@ function vereineNotizen(alt: Notiz[], neu: Notiz[]): Notiz[] {
 	return [...ersetzt, ...dazu];
 }
 
+/** Neue TP einer Stufe kommen auch zu den aktuellen dazu, aber nicht bei 0 TP */
+export function passeTpAn(alt: Charakter, max: number, stand: Charakter['stand']): Charakter['stand'] {
+	if (stand?.tp === undefined || max === alt.tp.max) return stand;
+	const { tp } = leseStand(alt);
+	const mehr = max - alt.tp.max;
+	return { ...stand, tp: tp > 0 && mehr > 0 ? tp + mehr : Math.min(tp, max) };
+}
+
 /**
  * Vorhandenen Charakter mit einem Import aktualisieren, etwa nach einem Stufenaufstieg im Chat. Porträt und
  * Spielstand bleiben, wenn der Import sie nicht enthält, Notizen gehen nie verloren.
@@ -18,12 +26,8 @@ export function aktualisiere(alt: Charakter, neu: Charakter): Charakter {
 	const ergebnis = { ...neu };
 	if (!neu.portrait && alt.portrait) ergebnis.portrait = alt.portrait;
 	if (alt.notizen) ergebnis.notizen = vereineNotizen(alt.notizen, neu.notizen ?? []);
-	if (!neu.stand && alt.stand) {
-		const { tp } = leseStand(alt);
-		const mehr = neu.tp.max - alt.tp.max;
-		// Neue TP einer Stufe kommen auch zu den aktuellen dazu, aber nicht bei 0 TP
-		ergebnis.stand = alt.stand.tp === undefined ? alt.stand : { ...alt.stand, tp: tp > 0 && mehr > 0 ? tp + mehr : Math.min(tp, neu.tp.max) };
-	}
+	if (!neu.stand) ergebnis.stand = passeTpAn(alt, neu.tp.max, alt.stand);
+	if (!ergebnis.stand) delete ergebnis.stand;
 	return ergebnis;
 }
 

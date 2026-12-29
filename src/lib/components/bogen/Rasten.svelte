@@ -4,11 +4,13 @@
 	import Dialog from '#lib/components/Dialog.svelte';
 	import { kurzeRast, langeRast, leseVorrat } from '#lib/spielstand.ts';
 	import { trefferwuerfelWurf } from '#lib/werte.ts';
+	import Zustaende from './Zustaende.svelte';
 
 	let { bogen, c }: { bogen: Bogen; c: Charakter } = $props();
 
 	let offen = $state<'kurz' | 'lang'>();
 	let wuerfel = $state<Record<string, number>>({});
+	let zustaende = $state(false);
 	let geheilt = $state('');
 	let wurf = $derived(trefferwuerfelWurf(c, wuerfel));
 	let heilung = $derived(/^\d{1,4}$/.test(geheilt.trim()) ? Number(geheilt) : null);
@@ -40,7 +42,9 @@
 <div class="rasten">
 	<button onclick={() => oeffne('kurz')}>Kurze Rast</button>
 	<button onclick={() => oeffne('lang')}>Lange Rast</button>
+	<button onclick={() => (zustaende = true)}>Zustände</button>
 </div>
+<Zustaende {bogen} {c} bind:offen={zustaende} />
 
 <Dialog titel="Kurze Rast" bind:offen={() => offen === 'kurz', (o) => o || (offen = undefined)}>
 	<p>Wie viele Trefferwürfel nimmst du?</p>
@@ -67,8 +71,11 @@
 <style>
 	.rasten {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(3, 1fr);
 		gap: 0.5rem;
+	}
+	.rasten button {
+		padding-inline: 0.25rem;
 	}
 	.zeile {
 		display: grid;
