@@ -1,3 +1,5 @@
+import { klassenschluessel } from './klassen.ts';
+
 /** Regeltexte aus dem deutschen SRD 5.1, siehe src/lib/srd/ und docs/regeln.md */
 export type Block = string | { titel: string; text: string } | { liste: string[] } | { tabelle: string[][] };
 
@@ -33,12 +35,17 @@ export type Gegenstand = {
 export type Eigenschaft = { name: string; text: Block[] };
 /** Kampfregel, `gruppe` ist der Abschnitt im SRD. Dessen Einleitung heißt wie der Abschnitt selbst. */
 export type Regel = { name: string; gruppe: string; text: Block[] };
+/** `gruppe`: „Grundlagen“, „Schauerliche Anrufungen“ oder die Unterklasse. `stufe`: ab wann es das Merkmal gibt. */
+export type Klassenmerkmal = { name: string; gruppe?: string; stufe?: number; text: Block[] };
+export type Klassenstufe = { merkmale: string[]; werte?: Record<string, string>; plaetze?: number[] };
+export type Klasse = { name: string; unterklasse: string; stufen: Klassenstufe[]; merkmale: Klassenmerkmal[] };
 export type Werk = {
 	zauber: ZauberText[];
 	zustaende: ZustandText[];
 	ausruestung: Gegenstand[];
 	eigenschaften: Eigenschaft[];
 	kampfregeln: Regel[];
+	klassen: Klasse[];
 };
 
 let werk: Promise<Werk> | undefined;
@@ -50,14 +57,16 @@ export function ladeWerk(): Promise<Werk> {
 		import('./srd/zustaende.json'),
 		import('./srd/ausruestung.json'),
 		import('./srd/eigenschaften.json'),
-		import('./srd/kampfregeln.json')
+		import('./srd/kampfregeln.json'),
+		import('./srd/klassen.json')
 	]).then(
-		([z, s, a, e, k]) => ({
+		([z, s, a, e, r, k]) => ({
 			zauber: z.default as ZauberText[],
 			zustaende: s.default as ZustandText[],
 			ausruestung: a.default as Gegenstand[],
 			eigenschaften: e.default as Eigenschaft[],
-			kampfregeln: k.default as Regel[]
+			kampfregeln: r.default as Regel[],
+			klassen: k.default as Klasse[]
 		}),
 		(fehler) => {
 			werk = undefined;
@@ -166,6 +175,35 @@ export function sucheRegeln(werk: Werk, suche: string): Regel[] {
 	};
 	return werk.kampfregeln.filter((r) => rang(r) < 3).sort((a, b) => rang(a) - rang(b));
 }
+
+/** Klasse aus dem Bogen, auch in der weiblichen Form oder auf Englisch */
+export function findeKlasse(werk: Werk, name: string): Klasse | undefined {
+	const s = klassenschluessel(name);
+	return s && werk.klassen.find((k) => klassenschluessel(k.name) === s);
+}
+
+/** Merkmal aus dem Bogen, gesucht nur in den Klassen des Charakters. Bei gleichem Namen gilt die Klasse vor der Unterklasse. */
+export function findeMerkmal(werk: Werk, klassen: string[], name: string): Klassenmerkmal | undefined {
+	const s = schluessel(name);
+	const treffer = klassen.flatMap((k) => findeKlasse(werk, k)?.merkmale ?? []).filter((m) => m.gruppe !== 'Grundlagen' && schluessel(m.name) === s);
+	return treffer.find((m) => !m.gruppe) ?? treffer[0];
+}
+
+/** Klassen mit den Merkmalen, die passen. Der Name der Klasse oder Unterklasse trifft alle ihre Merkmale. */
+export function sucheMerkmale(werk: Werk, suche: string, klasse?: string): { klasse: Klasse; merkmale: Klassenmerkmal[] }[] {
+	const s = schluessel(suche);
+	return werk.klassen
+		.filter((k) => !klasse || k.name === klasse)
+		.map((k) => ({
+			klasse: k,
+			merkmale: schluessel(k.name).startsWith(s) ? k.merkmale : k.merkmale.filter((m) => schluessel(m.name).includes(s) || schluessel(m.gruppe ?? '').includes(s))
+		}))
+		.filter((k) => k.merkmale.length);
+}
+
+/** Zahlen einer Stufe, wie „Bekannte Zauber 6, Zauberplätze 4/2“. Was es noch nicht gibt, fehlt. */
+export const stufenwerte = (s: Klassenstufe) =>
+	[...Object.entries(s.werte ?? {}).filter(([, w]) => w !== '−').map(([name, w]) => `${name} ${w}`), ...(s.plaetze ? [`Zauberplätze ${s.plaetze.join('/')}`] : [])].join(', ');
 
 export type Filter = { suche?: string; klasse?: string; grad?: number };
 

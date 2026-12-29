@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Charakter } from '#lib/charakter.ts';
 	import GegenstandRegel from '#lib/components/nachschlagen/GegenstandRegel.svelte';
+	import MerkmalRegel from '#lib/components/nachschlagen/MerkmalRegel.svelte';
 
 	let { c }: { c: Charakter } = $props();
 
@@ -46,7 +47,7 @@
 			<h2>Merkmale</h2>
 			{#each c.merkmale as m, i (i)}
 				<div class="eintrag">
-					<h3>{m.name} {#if m.quelle}<small>{m.quelle}</small>{/if}</h3>
+					<h3><MerkmalRegel name={m.name} klassen={c.klassen.map((k) => k.klasse)} /> {#if m.quelle}<small>{m.quelle}</small>{/if}</h3>
 					<p>{m.text}</p>
 				</div>
 			{/each}
