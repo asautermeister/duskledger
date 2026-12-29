@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { Bogen } from '#lib/bogen.svelte.ts';
 	import Angriffe from '#lib/components/bogen/Angriffe.svelte';
 	import BogenKopf from '#lib/components/bogen/BogenKopf.svelte';
 	import Mehr from '#lib/components/bogen/Mehr.svelte';
 	import Rasten from '#lib/components/bogen/Rasten.svelte';
-	import Reiter, { type ReiterName } from '#lib/components/bogen/Reiter.svelte';
+	import Reiter, { istReiter, type ReiterName } from '#lib/components/bogen/Reiter.svelte';
 	import Sichern from '#lib/components/bogen/Sichern.svelte';
 	import Trefferpunkte from '#lib/components/bogen/Trefferpunkte.svelte';
 	import Vorraete from '#lib/components/bogen/Vorraete.svelte';
@@ -19,7 +20,9 @@
 	let c = $derived(geraet.hole(params.id));
 	let bogen = $derived(new Bogen(params.id));
 	let sichern = $state(false);
-	let reiter = $state<ReiterName>('kampf');
+	let reiter = $state<ReiterName>(istReiter(page.url.hash.slice(1)) ? (page.url.hash.slice(1) as ReiterName) : 'kampf');
+
+	const BEARBEITEN: Record<ReiterName, string> = { kampf: 'Kampf bearbeiten', zauber: 'Zauber bearbeiten', werte: 'Werte bearbeiten', mehr: 'Mehr bearbeiten' };
 </script>
 
 <svelte:head><title>{c?.name ?? 'Charakter'} – Duskledger</title></svelte:head>
@@ -48,6 +51,7 @@
 			{:else}
 				<Mehr {c} />
 			{/if}
+			<a class="knopf bearbeiten" href="/charakter/{params.id}/bearbeiten#{reiter}">{BEARBEITEN[reiter]}</a>
 		</div>
 		<div class="fuss">
 			{#if reiter === 'kampf' || reiter === 'zauber'}<Zuletzt {bogen} />{/if}
@@ -78,6 +82,11 @@
 	.inhalt {
 		flex: 1;
 		padding-block: 1rem;
+	}
+	.bearbeiten {
+		display: flex;
+		margin-top: 1rem;
+		color: var(--gold);
 	}
 	.fuss {
 		position: sticky;

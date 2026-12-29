@@ -6,15 +6,20 @@
 		mehr: { name: 'Mehr', bild: 'M4 7h16M4 12h16M4 17h16' }
 	};
 	export type ReiterName = keyof typeof REITER;
+	export const istReiter = (s: string): s is ReiterName => Object.hasOwn(REITER, s);
 	const alle = Object.entries(REITER) as [ReiterName, (typeof REITER)[ReiterName]][];
 </script>
 
 <script lang="ts">
+	import { replaceState } from '$app/navigation';
+
 	let { offen = $bindable() }: { offen: ReiterName } = $props();
 
 	function waehle(id: ReiterName) {
 		if (id !== offen) scrollTo(0, 0);
 		offen = id;
+		// Bleibt so nach dem Neuladen und nach dem Bearbeiten offen
+		replaceState(`#${id}`, {});
 	}
 </script>
 

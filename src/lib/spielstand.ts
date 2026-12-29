@@ -258,6 +258,34 @@ export function wurfHinweise(c: Charakter, z: Zauber, mit: Wirkweise): string[] 
 
 export const beendeKonzentration = (c: Charakter): Charakter => (c.stand?.konzentration ? mitStand(c, { konzentration: null }) : c);
 
+/** Zustände der Regeln von 2014. Erschöpfung zählt in Stufen und steht deshalb für sich. */
+export const ZUSTAENDE = [
+	'Betäubt', 'Bewusstlos', 'Bezaubert', 'Blind', 'Festgesetzt', 'Gelähmt', 'Gepackt', 'Kampfunfähig',
+	'Liegend', 'Taub', 'Unsichtbar', 'Verängstigt', 'Vergiftet', 'Versteinert'
+] as const;
+
+const istErschoepfung = (z: string) => /^erschöpf/i.test(z);
+const mitZustaenden = (c: Charakter, zustaende: string[]) => mitStand(c, { zustaende });
+
+export function setzeZustand(c: Charakter, name: string, an: boolean): Charakter {
+	const jetzt = leseStand(c).zustaende;
+	const n = name.trim();
+	if (!n || jetzt.includes(n) === an) return c;
+	return mitZustaenden(c, an ? [...jetzt, n] : jetzt.filter((z) => z !== n));
+}
+
+/** 0 heißt nicht erschöpft. Steht nur „Erschöpft“ ohne Zahl da, ist das Stufe 1. */
+export function leseErschoepfung(c: Charakter): number {
+	const z = leseStand(c).zustaende.find(istErschoepfung);
+	return z ? begrenze(Number(z.match(/\d+/)?.[0] ?? 1), 1, 6) : 0;
+}
+
+export function setzeErschoepfung(c: Charakter, stufe: number): Charakter {
+	const n = begrenze(anzahlAus(stufe), 0, 6);
+	if (n === leseErschoepfung(c)) return c;
+	return mitZustaenden(c, [...leseStand(c).zustaende.filter((z) => !istErschoepfung(z)), ...(n ? [`Erschöpfung ${n}`] : [])]);
+}
+
 const TOTE_RASTEN_NICHT = 'Der Charakter ist tot, eine Rast hilft nicht.';
 
 function erholeRessourcen(c: Charakter, arten: readonly string[]): Charakter {
@@ -302,6 +330,6 @@ export function langeRast(c: Charakter): Ergebnis {
 
 	const hinweise: string[] = [];
 	if (s.tp === 0) hinweise.push('Nach den Regeln braucht man zu Beginn einer langen Rast mindestens 1 TP.');
-	if (s.zustaende.some((z) => /^erschöpf/i.test(z))) hinweise.push('Erschöpfung sinkt um eine Stufe, wenn du gegessen und getrunken hast. Bitte selbst anpassen.');
+	if (s.zustaende.some(istErschoepfung)) hinweise.push('Erschöpfung sinkt um eine Stufe, wenn du gegessen und getrunken hast. Bitte selbst anpassen.');
 	return { charakter: neu, hinweise };
 }

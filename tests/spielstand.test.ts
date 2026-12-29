@@ -290,3 +290,14 @@ test('Wirken nennt, was zu würfeln ist', () => {
 	assert.deepEqual(S.wirke(c, { name: 'Licht', grad: 0 }, { art: 'frei' }).hinweise, []);
 	assert.deepEqual(S.wirke(c, { ...z, konzentration: true }, { art: 'platz', grad: 1 }).hinweise.length, 2);
 });
+
+test('Zustände setzen und beenden, Erschöpfung in Stufen', () => {
+	const c = borin({ zustaende: ['Liegend', 'Erschöpft'] });
+	assert.equal(S.leseErschoepfung(c), 1);
+	assert.deepEqual(S.setzeErschoepfung(c, 3).stand?.zustaende, ['Liegend', 'Erschöpfung 3']);
+	assert.deepEqual(S.setzeErschoepfung(c, 0).stand?.zustaende, ['Liegend']);
+	assert.equal(S.setzeZustand(c, 'Liegend', true), c);
+	assert.equal(S.setzeZustand(c, '  ', true), c);
+	assert.deepEqual(S.setzeZustand(c, 'Liegend', false).stand?.zustaende, ['Erschöpft']);
+	assert.deepEqual(S.setzeZustand(mira(), 'Blind', true).stand, { zustaende: ['Blind'] });
+});

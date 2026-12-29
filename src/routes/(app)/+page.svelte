@@ -14,10 +14,13 @@
 		<span><strong>{c.name}</strong><span class="leise">{c.volk}, {klassenText(c)}</span></span>
 	</a>
 {:else}
-	<p class="leise">Hier ist noch nichts. Lass dir im Claude-Chat einen Charakter im Format charakter-v1 erstellen und importiere ihn.</p>
+	<p class="leise">Hier ist noch nichts. Lass dir im Claude-Chat einen Charakter im Format charakter-v1 erstellen und importiere ihn, oder leg selbst einen an.</p>
 {/each}
 
-<a class="knopf haupt" href="/import">Charakter importieren</a>
+<div class="knoepfe">
+	<a class="knopf haupt" href="/import">Charakter importieren</a>
+	<a class="knopf" href="/charakter/neu">Neu anlegen</a>
+</div>
 
 <style>
 	.karte {
