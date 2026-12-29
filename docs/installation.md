@@ -35,6 +35,16 @@ Das erste Konto ist der Server-Admin.
 git pull && docker compose pull && docker compose up -d
 ```
 
+Automatisch alle 15 Minuten geht es über die Crontab von root, denn Docker braucht root. Im geklonten Ordner einmal
+ausführen:
+
+```bash
+(sudo crontab -l 2>/dev/null; echo "*/15 * * * * $PWD/deploy/update-on-server.sh >> /var/log/duskledger-update.log 2>&1") | sudo crontab -
+```
+
+Das Log `/var/log/duskledger-update.log` nennt nur Updates und Fehler. Abschalten: die Zeile mit `sudo crontab -e`
+löschen.
+
 Jeder Merge auf `main` ergibt ein neues Image. Zurück auf einen älteren Stand: `DUSKLEDGER_IMAGE` in `.env`. Hat die
 neuere Version die Datenbank schon umgestellt, startet die ältere nicht mehr. Dann hilft nur ein Backup von vorher.
 
