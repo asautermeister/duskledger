@@ -9,9 +9,6 @@ führen, auf Handy und iPad. Fällt das WLAN aus, geht es einfach weiter. Gewür
 > resources and notes at the table, even offline. Import and export characters as JSON. It never rolls dice for you.
 > SvelteKit + SQLite, runs with Docker. Interface and documentation are in German.
 
-> **Im Aufbau.** Der Bogen ist benutzbar. Runden, in denen die Spielleitung die Bögen ihrer Spieler liest, und die
-> Anmeldung mit Pocket ID fehlen noch.
-
 ## Am Spieltisch
 
 | Kampf | Zauber | Werte | Notizen |
@@ -28,8 +25,11 @@ führen, auf Handy und iPad. Fällt das WLAN aus, geht es einfach weiter. Gewür
 - **Nachschlagen:** Übungsbonus, Rettungswürfe, Fertigkeiten und Zauber-SG rechnet die App aus.
 - **Mitschreiben:** Notizen speichern von selbst. Auf dem iPad stehen sie quer neben dem Bogen, mit großen Feldern
   für den Stift.
+- **Runden:** GMs laden ihre Spieler per Link ein, sehen TP, Konzentration und Zustände aller Charaktere und lesen in
+  den Bögen mit. Ändern kann sie nur der Spieler.
 - **Offline spielen:** Änderungen bleiben auf dem Gerät und werden abgeglichen, sobald der Server wieder da ist.
 - **Mitnehmen:** lässt sich auf Handy und iPad als App auf den Home-Bildschirm legen.
+- **Anmelden:** mit Name und Passwort, auf Wunsch auch mit [Pocket ID](docs/installation.md#anmelden-mit-pocket-id).
 
 ## Charakter aus dem Chat
 
@@ -90,14 +90,15 @@ Ausführlich, mit Updates, Backup und Wiederherstellen: [Installation und Betrie
 Charaktere, Notizen und Konten liegen nur auf deinem Server und auf den Geräten, mit denen du dich anmeldest.
 Abmelden löscht sie vom Gerät. Die App lädt keine Schriften, Skripte oder Tracker von außen.
 
-Andere Konten sehen deine Charaktere nicht, auch der Admin nicht. Wer Zugriff auf den Server selbst hat, könnte sie in
-der Datenbank und im Backup lesen.
+Andere Konten sehen deine Charaktere nicht, auch der Admin nicht. Stellst du einen in eine Runde, liest deren GM mit.
+Notizen und Geschichte bekommt der GM nur, wenn du sie freigibst. Mitspieler sehen Name, Volk und Klasse. Wer Zugriff auf
+den Server selbst hat, könnte alles in der Datenbank und im Backup lesen.
 
 ## Dokumentation
 
 | | |
 |---|---|
-| [Installation und Betrieb](docs/installation.md) | Einrichten, Updates, Backup, Admin-Passwort vergessen |
+| [Installation und Betrieb](docs/installation.md) | Einrichten, Updates, Backup, Pocket ID, Admin-Passwort vergessen |
 | [Format `charakter-v1`](docs/charakter-format.md) | Aufbau der JSON-Datei, Vorlage für den Chat |
 | [Regeln und Kontrollwerte](docs/regeln.md) | was die App berechnet, Quellen und Lizenzen |
 | [Konzept](KONZEPT.md) | Entscheidungen, Datenmodell, Abgleich, Etappen |

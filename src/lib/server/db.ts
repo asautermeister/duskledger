@@ -61,6 +61,11 @@ const migrationen: string[] = [
 	CREATE INDEX charaktere_runde ON charaktere(runde_id);
 	ALTER TABLE invites ADD COLUMN runde_id INTEGER REFERENCES runden(id) ON DELETE CASCADE; -- nur bei runde
 	CREATE INDEX invites_runde ON invites(runde_id);
+	`,
+	// 4: Anmeldung über Pocket ID. Aussteller und Kennung zusammen, denn die Kennung gilt nur bei ihrem Aussteller
+	`
+	ALTER TABLE persons ADD COLUMN oidc TEXT;
+	CREATE UNIQUE INDEX persons_oidc ON persons(oidc);
 	`
 ];
 

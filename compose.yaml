@@ -16,6 +16,10 @@ services:
       XFF_DEPTH: ${XFF_DEPTH:-1}
       SESSION_SECRET: ${SESSION_SECRET:-}
       ADMIN_RESET: ${ADMIN_RESET:-}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_LABEL: ${OIDC_LABEL:-}
     ports:
       # Nur auf diesem Rechner erreichbar, davor gehört ein Reverse Proxy mit HTTPS
       - "127.0.0.1:${HOST_PORT:-3001}:3000"

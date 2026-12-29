@@ -23,7 +23,7 @@ export const init: ServerInit = () => {
 };
 
 /** Alles andere braucht eine Anmeldung. Dateien aus static/ und _app/ kommen hier gar nicht erst an. */
-const OFFEN = ['/login', '/einrichtung', '/einladung/[token]', '/huelle'];
+const OFFEN = ['/login', '/login/oidc', '/login/oidc/callback', '/einrichtung', '/einladung/[token]', '/huelle'];
 
 const KOPFZEILEN = {
 	'X-Robots-Tag': 'noindex, nofollow',

@@ -27,7 +27,9 @@ ist, und mitschreiben. Muss auch funktionieren, wenn das WLAN ausfällt.
 Spieler sie freigibt (`fuerGm`). Der Server filtert das, nicht der Browser.
 
 Ersteinrichtung: Einmal-Code im Container-Log, damit sich kein Fremder zuerst als Admin anlegt.
-Anmeldung mit Name und Passwort, zusätzlich optional Pocket ID (OIDC, Verknüpfen im Profil).
+Anmeldung mit Name und Passwort, zusätzlich optional Pocket ID (OIDC mit PKCE). Hinein kommt damit nur, wer sein Konto
+vorher im Profil verknüpft hat. Das Verknüpfen verlangt das Passwort, sonst könnte jemand an einem fremden, noch
+angemeldeten Gerät sein eigenes Pocket ID eintragen. Jedes Konto behält sein Passwort.
 
 Es gibt genau ein Admin-Konto. Es lässt sich in der Verwaltung weder sperren noch herabstufen. Vergisst der Admin sein
 Passwort, schreibt ein Start mit `ADMIN_RESET=1` einen Reset-Link ins Container-Log.
@@ -81,7 +83,7 @@ SvelteKit (Svelte 5), TypeScript, Node, SQLite über better-sqlite3, Zod, adapte
 Als Web-App auf dem Home-Bildschirm (Manifest, Service Worker).
 
 ### Datenmodell (Vorschlag)
-- `persons` – Name, Rolle (`admin`, `gm`, `spieler`), Passwort-Hash (scrypt), gesperrt, Sitzungsversion, später `oidc_sub`
+- `persons` – Name, Rolle (`admin`, `gm`, `spieler`), Passwort-Hash (scrypt), gesperrt, Sitzungsversion, `oidc` (Aussteller und Kennung)
 - `invites` – Hash, Art (`gm`, `reset`, `runde`), Person, Ersteller, Ablauf, benutzt, widerrufen, Runde
 - `runden` – Name, `gm_id`; `runde_mitglieder` – Runde, Person
 - `charaktere` – UUID, Besitzer, Runde (oder leer), Dokument als JSON (leer = gelöscht), `rev`
