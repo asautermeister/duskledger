@@ -53,8 +53,8 @@ Schriften: Cinzel nur für Schriftzug und große Titel, sonst Fira Sans, Werte m
 | Heilung | `#3f8f68` | Heilung (nur Flächen und Symbole) |
 | Heilung hell | `#86d6aa` | Heilung als Text |
 
-Im Bogen, beim Bearbeiten, in der Charakterliste und in der GM-Übersicht ersetzen die Farben der Klasse Violett (Fläche)
-und Gold (Akzent). Lila, Glut und Heilung bleiben gleich, weil sie etwas bedeuten. Bei mehreren Klassen zählt die mit der
+Die App selbst bleibt bei Violett und Gold, auch Charakterliste und GM-Übersicht. Erst wenn ein Charakter offen ist
+(Bogen, auch beim GM, und Bearbeiten), ersetzen die Farben seiner Klasse Violett (Fläche) und Gold (Akzent). Lila, Glut und Heilung bleiben gleich, weil sie etwas bedeuten. Bei mehreren Klassen zählt die mit der
 höchsten Stufe, bei Gleichstand die erste. Unbekannte Klassen behalten Violett und Gold. Reicht eine Farbe der Palette
 nicht für lesbaren Text, ist der Akzent die zweite Farbe oder eine aufgehellte. Die Werte stehen in `src/klassen.css`.
 

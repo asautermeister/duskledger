@@ -2,7 +2,6 @@
 	import Portrait from '#lib/components/Portrait.svelte';
 	import { geraet } from '#lib/geraet.svelte.ts';
 	import { klassenText } from '#lib/import.ts';
-	import { klassenfarbe } from '#lib/klassen.ts';
 </script>
 
 <svelte:head><title>Duskledger</title></svelte:head>
@@ -10,7 +9,7 @@
 <h1>Charaktere</h1>
 
 {#each geraet.charaktere as { id, c } (id)}
-	<a class="karte" data-klasse={klassenfarbe(c)} href="/charakter/{id}">
+	<a class="karte" href="/charakter/{id}">
 		<Portrait {c} />
 		<span><strong>{c.name}</strong><span class="leise">{c.volk}, {klassenText(c)}</span></span>
 	</a>
@@ -30,7 +29,6 @@
 		display: flex;
 		align-items: center;
 		padding: 0.75rem;
-		border-left: 4px solid var(--klasse);
 		color: var(--pergament);
 		text-decoration: none;
 	}

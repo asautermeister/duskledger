@@ -33,7 +33,7 @@ Alles andere in KONZEPT.md sind Vorschläge von Claude, die der Nutzer gesehen, 
 - Die Teile des Bogens (`src/lib/components/bogen/`) zeigen ohne `bogen` keine Knöpfe, so liest der GM mit. Was er sehen darf,
   entscheidet `sichtFuerGm` (`src/lib/runde.ts`) auf dem Server. Neue private Felder dort herausnehmen.
 - Layout im Bogen über Container-Abfragen (`@container bogen`), weil auf dem iPad quer rechts die Notizen stehen.
-- Farben: `--violett` (Fläche) und `--gold` (Akzent) wechseln je Klasse (`src/klassen.css`), deshalb keine festen Farbwerte in Komponenten.
+- Farben: `--violett` (Fläche) und `--gold` (Akzent) wechseln je Klasse, solange ein Charakter offen ist (`src/klassen.css`), deshalb keine festen Farbwerte in Komponenten.
 - Keine externen Ressourcen (Schriften, CDN); strenge CSP. Schriften kommen über @fontsource.
 - Regelrechnung, Rasten, Import und Abgleich als reine Funktionen in `src/lib/` mit Tests (`npm test`).
 - Vor dem Abschluss: `npm run schutz`, `npm run check`, `npm test`, `npm run build`, Ansicht bei 390×844 und 1180×820.

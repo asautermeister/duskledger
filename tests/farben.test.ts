@@ -41,7 +41,7 @@ for (const farbe of ['gold', ...FLAECHEN]) {
 
 for (const klasse of KLASSENFARBEN) {
 	test(`Farben für ${klasse} sind lesbar`, () => {
-		const regel = klassenCss.match(new RegExp(`\\[data-klasse='${klasse}'\\],\n:root:has\\(\\[data-bogenklasse='${klasse}'\\]\\) \\{([^}]*)\\}`))?.[1];
+		const regel = klassenCss.match(new RegExp(`:root:has\\(\\[data-bogenklasse='${klasse}'\\]\\) \\{([^}]*)\\}`))?.[1];
 		assert.ok(regel, `${klasse} fehlt in klassen.css`);
 		// Die Regel der Klasse steht vorn und gewinnt damit gegen app.css
 		const quelle = regel + css;

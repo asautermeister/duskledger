@@ -1,6 +1,5 @@
 import type { Charakter } from './charakter.ts';
 import { klassenText } from './import.ts';
-import { klassenfarbe } from './klassen.ts';
 import { leseStand } from './spielstand.ts';
 import { berechne } from './werte.ts';
 
@@ -20,7 +19,6 @@ export function kurzfassung(c: Charakter) {
 		name: c.name,
 		volk: c.volk,
 		klassen: klassenText(c),
-		klasse: klassenfarbe(c),
 		rk: c.rk ?? null,
 		passiv: berechne(c).passiveWahrnehmung,
 		tpMax: c.tp.max,
