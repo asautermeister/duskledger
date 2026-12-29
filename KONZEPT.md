@@ -53,7 +53,12 @@ Schriften: Cinzel nur für Schriftzug und große Titel, sonst Fira Sans, Werte m
 | Heilung | `#3f8f68` | Heilung (nur Flächen und Symbole) |
 | Heilung hell | `#86d6aa` | Heilung als Text |
 
-Die Werte stehen in `src/app.css`; `tests/farben.test.ts` prüft den Kontrast. Kein Würfel als Knopf, weil die App
+Die App selbst bleibt bei Violett und Gold, auch Charakterliste und GM-Übersicht. Erst wenn ein Charakter offen ist
+(Bogen, auch beim GM, und Bearbeiten), ersetzen die Farben seiner Klasse Violett (Fläche) und Gold (Akzent). Lila, Glut und Heilung bleiben gleich, weil sie etwas bedeuten. Bei mehreren Klassen zählt die mit der
+höchsten Stufe, bei Gleichstand die erste. Unbekannte Klassen behalten Violett und Gold. Reicht eine Farbe der Palette
+nicht für lesbaren Text, ist der Akzent die zweite Farbe oder eine aufgehellte. Die Werte stehen in `src/klassen.css`.
+
+Die Grundfarben stehen in `src/app.css`; `tests/farben.test.ts` prüft den Kontrast. Kein Würfel als Knopf, weil die App
 nicht würfelt.
 
 - **Kopf:** Porträt, Name, Klasse; RK, Initiative, Zauber-SG, passive Wahrnehmung; Knopf „Laden und sichern“
@@ -151,7 +156,7 @@ schreibgeschütztem Dateisystem. Der Image-Workflow der Rezeptkiste läuft nur i
 1. **Version 1:** Konten, Rollen, Runden, Bogen mit Bearbeiten, Import/Export, Textnotizen mit Freigabe,
    Offline-Betrieb, Backup, Docker
 2. **Version 2:** Stiftseiten, Regel-Nachschlagewerk aus dem SRD
-3. **Später:** Hilfe beim Stufenaufstieg, optional Würfeln, Farbthemes (Idee: schillerndes „Opal“)
+3. **Später:** Hilfe beim Stufenaufstieg, optional Würfeln, weitere Farbthemes zur Auswahl (Idee: schillerndes „Opal“)
 
 ## Offen
 - Braucht ihr weitere Klassen-Sonderfälle? Hexenmeister-Paktplätze sind im Format vorgesehen

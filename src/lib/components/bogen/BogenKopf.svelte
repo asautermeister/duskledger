@@ -2,6 +2,7 @@
 	import type { Charakter } from '#lib/charakter.ts';
 	import Portrait from '#lib/components/Portrait.svelte';
 	import { klassenText } from '#lib/import.ts';
+	import { klassenfarbe } from '#lib/klassen.ts';
 	import { berechne, mitVorzeichen } from '#lib/werte.ts';
 
 	let { c, sichern }: { c: Charakter; sichern?: () => void } = $props();
@@ -17,7 +18,7 @@
 	});
 </script>
 
-<header>
+<header data-bogenklasse={klassenfarbe(c)}>
 	<div class="wer">
 		<Portrait {c} groesse={60} rund />
 		<div class="name">
@@ -50,6 +51,7 @@
 		margin: -1.5rem -1rem 0;
 		padding: 0.5rem 1rem 0.9rem;
 		background: var(--violett);
+		border-bottom: 3px solid var(--klasse);
 	}
 	.wer {
 		display: flex;

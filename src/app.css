@@ -11,6 +11,8 @@
 	--glut-hell: #ff9066;
 	--heilung: #3f8f68;
 	--heilung-hell: #86d6aa;
+	/* Zierfarbe der Klasse, siehe klassen.css */
+	--klasse: transparent;
 
 	--schrift: 'Fira Sans', system-ui, sans-serif;
 	--schrift-titel: 'Cinzel', Georgia, serif;

@@ -6,6 +6,7 @@
 	import '@fontsource/fira-sans/latin-600.css';
 	import '@fontsource/fira-sans/latin-ext-600.css';
 	import '../app.css';
+	import '../klassen.css';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
