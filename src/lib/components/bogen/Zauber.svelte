@@ -1,11 +1,19 @@
 <script lang="ts">
 	import type { Bogen } from '#lib/bogen.svelte.ts';
 	import type { Charakter } from '#lib/charakter.ts';
+	import Dialog from '#lib/components/Dialog.svelte';
+	import ZauberEintrag from '#lib/components/nachschlagen/ZauberEintrag.svelte';
+	import { findeZauber, gradText, ladeWerk, type Werk, type ZauberText } from '#lib/nachschlagen.ts';
 	import { leseStand, leseVorrat, wirke, wirkweisen, type Wirkweise, type Zauber } from '#lib/spielstand.ts';
 	import { berechne, mitVorzeichen } from '#lib/werte.ts';
 
 	/** Ohne `bogen` nur zum Lesen */
 	let { bogen, c }: { bogen?: Bogen; c: Charakter } = $props();
+
+	let werk = $state.raw<Werk>();
+	// Ohne Nachschlagewerk fehlt nur der Knopf
+	ladeWerk().then((geladen) => (werk = geladen), () => {});
+	let regel = $state.raw<ZauberText>();
 
 	let w = $derived(berechne(c));
 	let wach = $derived(leseStand(c).tp > 0);
@@ -76,6 +84,10 @@
 								{@render zeile('Dauer', z.konzentration ? 'Konzentration' : undefined)}
 								{@render zeile('Quelle', z.quelle)}
 							</dl>
+							{#if werk}
+								{const treffer = $derived(findeZauber(werk, z.name))}
+								{#if treffer}<button class="regel" aria-label="{z.name}: Regeltext" onclick={() => (regel = treffer)}>Regeltext</button>{/if}
+							{/if}
 							{#if bogen && weisen.length > 1}
 								<div class="knoepfe">
 									{#each weisen.slice(1) as m (JSON.stringify(m))}
@@ -101,6 +113,10 @@
 	</div>
 {:else}
 	<p class="leise">{c.name} hat keine Zauber.</p>
+{/if}
+
+{#if regel}
+	<Dialog titel={regel.name} bind:offen={() => true, () => (regel = undefined)}><div><span class="leise">{gradText(regel)}</span><ZauberEintrag z={regel} /></div></Dialog>
 {/if}
 
 {#snippet zeile(name: string, wert: string | undefined)}
@@ -183,6 +199,10 @@
 	}
 	dd {
 		margin: 0;
+	}
+	.regel {
+		margin-bottom: 0.5rem;
+		color: var(--gold);
 	}
 	.wirken {
 		padding-inline: 0.75rem;

@@ -20,6 +20,7 @@
 <div class="knoepfe">
 	<a class="knopf haupt" href="/import">Charakter importieren</a>
 	<a class="knopf" href="/charakter/neu">Neu anlegen</a>
+	<a class="knopf" href="/nachschlagen">Nachschlagen</a>
 	<!-- Braucht den Server: Ganz neu laden, dann zeigt der Service Worker offline seinen Hinweis -->
 	<a class="knopf" href="/runden" data-sveltekit-reload>Runden</a>
 </div>

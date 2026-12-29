@@ -34,9 +34,12 @@ Echte Charaktere bleiben in `privat/`. Liegen dort JSON-Dateien im Format `chara
 und vergleicht sie mit `privat/kontrollwerte.json`, falls es die gibt: je Dateiname die erwarteten Werte, benannt
 wie in `src/lib/werte.ts`.
 
-## Quellen für das Nachschlagewerk (Version 2)
-- SRD 5.1 deutsch, CC-BY-4.0: https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_DE.pdf
-  (Namensnennung in der App nötig)
-- Strukturierte Daten, 2014, keine deutsche Fassung: https://github.com/5e-bits/5e-database
+## Quellen für das Nachschlagewerk
+- SRD 5.1 deutsch, CC-BY-4.0: https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_DE.pdf
+  - Übernommen: 319 Zauber und 15 Zustände in `src/lib/srd/`. Nicht von Hand ändern, sondern mit `scripts/srd-lesen.mjs`
+    neu erzeugen (Aufruf steht dort). Berichtigt sind zwei Fehler im PDF, siehe `BERICHTIGT`
+  - Die Namensnennung steht wörtlich so in `Quelle.svelte`, wie das SRD sie verlangt
+- Strukturierte Daten, 2014, keine deutsche Fassung: https://github.com/5e-bits/5e-database. Damit abgeglichen wurden
+  Grad, Schule, Komponenten und Würfel, außerdem stammt daraus nur die Zuordnung der englischen Zaubernamen
 - **Nicht im SRD:** Zauber, Völker, Unterklassen und Hintergründe aus anderen Büchern.
   Solche Texte nur kurz in eigenen Worten und nur in der eigenen Datenbank, nie im Repo.

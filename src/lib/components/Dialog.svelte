@@ -35,5 +35,11 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
+		/* Bei langem Text bleibt „Schließen“ erreichbar */
+		position: sticky;
+		top: -1.25rem;
+		margin: -1.25rem -1.25rem 0;
+		padding: 1.25rem 1.25rem 0.5rem;
+		background: var(--violett);
 	}
 </style>
