@@ -10,6 +10,7 @@
 	import Rasten from '#lib/components/bogen/Rasten.svelte';
 	import Reiter, { istReiter, type ReiterName } from '#lib/components/bogen/Reiter.svelte';
 	import Sichern from '#lib/components/bogen/Sichern.svelte';
+	import Stufenaufstieg from '#lib/components/bogen/Stufenaufstieg.svelte';
 	import Trefferpunkte from '#lib/components/bogen/Trefferpunkte.svelte';
 	import Vorraete from '#lib/components/bogen/Vorraete.svelte';
 	import Werte from '#lib/components/bogen/Werte.svelte';
@@ -62,6 +63,7 @@
 					<Notizen {schreiber} {c} />
 				{:else}
 					<Mehr {c} aendere={(tu) => geraet.aendere(params.id, tu)} />
+					<Stufenaufstieg {c} bearbeiten="/charakter/{params.id}/bearbeiten" />
 				{/if}
 				{#if BEARBEITEN[gezeigt]}
 					<a class="knopf bearbeiten" href="/charakter/{params.id}/bearbeiten#{gezeigt}">{BEARBEITEN[gezeigt]}</a>

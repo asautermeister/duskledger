@@ -25,6 +25,7 @@ führen, auf Handy und iPad. Fällt das WLAN aus, geht es einfach weiter. Gewür
 - **Werte ablesen:** Übungsbonus, Rettungswürfe, Fertigkeiten und Zauber-SG rechnet die App aus.
 - **Regeln lesen:** Zauber, Zustände, Kampfregeln, Klassen, Waffen, Rüstungen und Ausrüstung aus dem freien SRD 5.1 auf Deutsch,
   durchsuchbar und direkt aus dem Bogen.
+- **Aufsteigen:** Die App zeigt, was auf der nächsten Stufe dazukommt: TP, Trefferwürfel, Zauberplätze und Merkmale aus dem SRD.
 - **Mitschreiben:** Notizen speichern von selbst. Auf dem iPad stehen sie quer neben dem Bogen, mit großen Feldern
   für den Stift.
 - **Runden:** GMs laden ihre Spieler per Link ein, sehen TP, Konzentration und Zustände aller Charaktere und lesen in
