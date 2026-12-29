@@ -25,6 +25,8 @@ führen, auf Handy und iPad. Fällt das WLAN aus, geht es einfach weiter. Gewür
 - **Werte ablesen:** Übungsbonus, Rettungswürfe, Fertigkeiten und Zauber-SG rechnet die App aus.
 - **Regeln lesen:** Zauber, Zustände, Kampfregeln, Klassen, Waffen, Rüstungen und Ausrüstung aus dem freien SRD 5.1 auf Deutsch,
   durchsuchbar und direkt aus dem Bogen.
+- **Aus dem Buch übernehmen (wahlfrei):** Seite fotografieren, Zauber und Merkmale prüfen, fertig. Braucht einen eigenen
+  [API-Schlüssel für Claude](docs/installation.md#buchseiten-fotografieren), ohne ihn fehlt nur diese Funktion.
 - **Aufsteigen:** Die App zeigt, was auf der nächsten Stufe dazukommt: TP, Trefferwürfel, Zauberplätze und Merkmale aus dem SRD.
 - **Mitschreiben:** Notizen speichern von selbst. Auf dem iPad stehen sie quer neben dem Bogen, mit großen Feldern
   für den Stift.
@@ -96,6 +98,9 @@ Abmelden löscht sie vom Gerät. Die App lädt keine Schriften, Skripte oder Tra
 Andere Konten sehen deine Charaktere nicht, auch der Admin nicht. Stellst du einen in eine Runde, liest deren GM mit.
 Notizen und Geschichte bekommt der GM nur, wenn du sie freigibst. Mitspieler sehen Name, Volk und Klasse. Wer Zugriff auf
 den Server selbst hat, könnte alles in der Datenbank und im Backup lesen.
+
+Hat der Betreiber das Lesen von Buchseiten eingerichtet, geht jedes dafür gewählte Foto an Anthropic. Der Charakter selbst
+geht nicht mit, und Duskledger speichert das Foto nicht.
 
 ## Dokumentation
 

@@ -25,7 +25,9 @@ Alles andere in KONZEPT.md sind Vorschläge von Claude, die der Nutzer gesehen, 
 ## Arbeitsweise
 - Oberfläche, Kommentare und Commits auf Deutsch. Knapp antworten.
 - Die Rezeptkiste als Vorlage nutzen (Konten, Sitzungen, OIDC, Einrichtung, Dockerfile, Workflows), aber
-  nur übernehmen, was hier gebraucht wird: kein gemeinsames Passwort, keine KI-Anbieter.
+  nur übernehmen, was hier gebraucht wird: kein gemeinsames Passwort.
+- KI liest nur Fotos von Buchseiten (`src/lib/server/foto.ts`) und bleibt wahlfrei: Ohne `ANTHROPIC_API_KEY` läuft die App
+  vollständig. Testdaten dafür sind erfunden, nie aus Büchern.
 - Datenbank nur über neue Migrationen ändern.
 - Seiten unter `src/routes/(app)` laufen ohne Server (kein `+page.server.ts`, kein `+layout.server.ts`), Charaktere
   dort nur über `src/lib/geraet.svelte.ts` lesen und ändern. Neue Adressen auch in `src/service-worker/index.ts` eintragen.

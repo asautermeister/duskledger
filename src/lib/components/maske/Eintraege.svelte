@@ -7,7 +7,8 @@
 		einzahl: string;
 		eintraege: T[];
 		name: (e: T) => string;
-		neu: () => T;
+		/** Fehlt es, lässt sich nichts hinzufügen */
+		neu?: () => T;
 		/** Bleibt so viel übrig, lässt sich nichts mehr löschen */
 		mindestens?: number;
 		felder: Snippet<[T, number]>;
@@ -15,7 +16,7 @@
 	let { titel, einzahl, eintraege = $bindable(), name, neu, mindestens = 0, felder }: Props = $props();
 	let liste: HTMLElement;
 
-	async function dazu() {
+	async function dazu(neu: () => T) {
 		eintraege.push(neu());
 		await tick();
 		const letzter = liste.querySelector<HTMLDetailsElement>(':scope > details:last-of-type');
@@ -43,7 +44,7 @@
 			</details>
 		{/each}
 	</div>
-	<button type="button" onclick={dazu}>{einzahl} hinzufügen</button>
+	{#if neu}<button type="button" onclick={() => dazu(neu)}>{einzahl} hinzufügen</button>{/if}
 </section>
 
 <style>
