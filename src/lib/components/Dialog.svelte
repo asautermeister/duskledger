@@ -22,6 +22,10 @@
 		width: min(100% - 2rem, 30rem);
 		max-height: calc(100dvh - 2rem);
 		padding: 1.25rem;
+		/* Steht der Dialog in einer Überschrift, soll sein Text nicht fett werden */
+		font-size: 1rem;
+		font-weight: 400;
+		line-height: 1.5;
 		color: var(--pergament);
 		background: var(--violett);
 		border: 1px solid var(--gedaempft);

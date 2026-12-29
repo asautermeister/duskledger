@@ -21,11 +21,14 @@ export const KLASSENFARBEN = Object.keys(NAMEN) as Klassenfarbe[];
 
 const NACH_NAME = new Map<string, Klassenfarbe>(KLASSENFARBEN.flatMap((k) => NAMEN[k].map((name) => [name, k] as const)));
 
+/** „Bardin“ und „bard“ → `barde`. Für unbekannte Klassen `undefined`. */
+export const klassenschluessel = (name: string) => NACH_NAME.get(name.trim().normalize('NFC').toLowerCase());
+
 /**
  * Farbschema eines Charakters: Die Klasse mit der höchsten Stufe zählt, bei Gleichstand die zuerst genannte.
  * Für unbekannte Klassen `undefined`, dann bleiben die Farben der App.
  */
 export function klassenfarbe(c: Pick<Charakter, 'klassen'>): Klassenfarbe | undefined {
 	const haupt = c.klassen.reduce((a, b) => (b.stufe > a.stufe ? b : a));
-	return NACH_NAME.get(haupt.klasse.trim().normalize('NFC').toLowerCase());
+	return klassenschluessel(haupt.klasse);
 }

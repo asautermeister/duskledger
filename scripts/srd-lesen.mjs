@@ -1,4 +1,4 @@
-// Liest Zauber, Zustände, Ausrüstung und Kampfregeln aus dem deutschen SRD 5.1 (CC BY 4.0) nach src/lib/srd/.
+// Liest Zauber, Zustände, Ausrüstung, Kampfregeln und Klassen aus dem deutschen SRD 5.1 (CC BY 4.0) nach src/lib/srd/.
 // Vorher: pdftohtml -xml -i SRD_CC_v5.1_DE.pdf srd   (Paket poppler-utils, Quelle in docs/regeln.md)
 // Aufruf: node scripts/srd-lesen.mjs srd.xml
 // Die englischen Namen stehen nicht im PDF und bleiben aus der vorhandenen zauber.json erhalten.
@@ -9,19 +9,21 @@ const SEITEN = { listen: [114, 123], zauber: [123, 213], zustaende: [402, 403] }
 // Schriften im PDF
 const GROSS = new Set(['8', '12', '16']), NAME = '14', TITEL = '19', KOPF = '17', PUNKT = '23';
 const TABELLE = new Set(['10', '20', '25', '33']);
+/** Eigene Kennung für Zwischenüberschriften ohne Tabelle */
+const ZWISCHEN = 'zwischen';
 const FUSS = new Set(['0', '1', '2']);
 
 const seiten = readFileSync(process.argv[2], 'utf8').split('<page number="').slice(1);
 const klar = (s) =>
 	s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\u00a0/g, ' ');
 
-/** Zeilen in Lesereihenfolge: Seite, linke Spalte, rechte Spalte */
-function zeilen([von, bis]) {
+/** Zeilen in Lesereihenfolge: Seite, linke Spalte, rechte Spalte. `nur` wählt Textstücke einer Seite aus. */
+function zeilen([von, bis], nur = () => true) {
 	const alle = [];
 	for (let s = von; s <= bis; s++) {
 		const teile = [...seiten[s - 1].matchAll(/<text top="(\d+)" left="(\d+)" width="(\d+)" height="\d+" font="(\d+)"[^>]*>(.*?)<\/text>/g)]
 			.map(([, top, left, breite, font, text]) => ({ top: +top, left: +left, breite: +breite, font, text: klar(text) }))
-			.filter((t) => !FUSS.has(t.font));
+			.filter((t) => !FUSS.has(t.font) && nur(t));
 		for (const spalte of [teile.filter((t) => t.left < 460), teile.filter((t) => t.left >= 460)]) {
 			const rand = spalte === undefined ? 0 : spalte.length && spalte[0].left >= 460 ? 493 : 86;
 			let zeile;
@@ -124,7 +126,7 @@ function bloecke(name, zs) {
 			const text = z.text.replace(/^•\s*/, '');
 			if (letzter?.liste) letzter.liste.push(text);
 			else aus.push({ liste: [text] });
-		} else if (z.font === TITEL) {
+		} else if (z.font === TITEL || z.font === ZWISCHEN) {
 			aus.push({ titel: z.text, text: '' });
 		} else if (z.font === KOPF) {
 			const kopf = z.teile.filter((t) => t.font === KOPF).map((t) => t.text).join('').trim();
@@ -370,7 +372,184 @@ const alsText = SATZFEHLER.reduce(
 );
 const regeln = JSON.parse(alsText);
 
-for (const [datei, liste] of Object.entries({ zauber, zustaende, ausruestung, eigenschaften, kampfregeln: regeln })) {
+// --- Klassen ---
+/** `ab`: Stufe, auf der die Unterklasse beginnt. `merkmale`: Lage der Spalte in der Stufentabelle. `werte`: die übrigen Spalten in ihrer Reihenfolge, `plaetze`: Zauberplätze ab Grad 1. */
+const KLASSENKAPITEL = [
+	{ name: 'Barbar', seiten: [8, 10], unterklasse: 'Pfad des Berserkers', ab: 3, merkmale: [110, 220], werte: ['Kampfrausch-Anzahl', 'Kampfrausch-Schaden'], plaetze: 0 },
+	{ name: 'Barde', seiten: [11, 14], unterklasse: 'Schule des Wissens', ab: 3, merkmale: [100, 380], werte: ['Bekannte Zaubertricks', 'Bekannte Zauber'], plaetze: 9 },
+	{ name: 'Druide', seiten: [15, 19], unterklasse: 'Zirkel des Landes', ab: 2, merkmale: [105, 410], werte: ['Bekannte Zaubertricks'], plaetze: 9 },
+	{ name: 'Hexenmeister', seiten: [20, 26], unterklasse: 'Der Unhold', ab: 1, merkmale: [100, 310], werte: ['Bekannte Zaubertricks', 'Bekannte Zauber', 'Zauberplätze', 'Grad der Plätze', 'Bekannte Anrufungen'], plaetze: 0 },
+	{ name: 'Kämpfer', seiten: [27, 29], unterklasse: 'Champion', ab: 3, merkmale: [125, 999], werte: [], plaetze: 0 },
+	{ name: 'Kleriker', seiten: [30, 33], unterklasse: 'Domäne des Lebens', ab: 1, merkmale: [100, 440], werte: ['Bekannte Zaubertricks'], plaetze: 9 },
+	{ name: 'Magier', seiten: [34, 37], unterklasse: 'Schule der Hervorrufungsmagie', ab: 2, merkmale: [120, 360], werte: ['Bekannte Zaubertricks'], plaetze: 9 },
+	{ name: 'Mönch', seiten: [38, 41], unterklasse: 'Weg der Offenen Hand', ab: 3, merkmale: [470, 999], werte: ['Kampfkünste', 'Ki-Punkte', 'Ungerüstete Bewegung'], plaetze: 0 },
+	{ name: 'Paladin', seiten: [42, 46], unterklasse: 'Schwur der Hingabe', ab: 3, merkmale: [130, 520], werte: [], plaetze: 5 },
+	{ name: 'Schurke', seiten: [47, 49], unterklasse: 'Dieb', ab: 3, merkmale: [215, 999], werte: ['Hinterhältiger Angriff'], plaetze: 0 },
+	{ name: 'Waldläufer', seiten: [50, 53], unterklasse: 'Jäger', ab: 3, merkmale: [110, 460], werte: ['Bekannte Zauber'], plaetze: 5 },
+	{ name: 'Zauberer', seiten: [54, 57], unterklasse: 'Drakonische Blutlinie', ab: 1, merkmale: [165, 380], werte: ['Zaubereipunkte', 'Bekannte Zaubertricks', 'Bekannte Zauber'], plaetze: 9 }
+];
+/** Kleine Tabellen mit sauberen Spalten: Kopf und linker Rand jeder Spalte */
+const zirkel = { kopf: ['Druidenstufe', 'Zauber des Zirkels'], x: [0, 90] };
+const SPALTEN = {
+	Tiergestalt: { kopf: ['Stufe', 'Max. HG', 'Einschränkungen', 'Beispiel'], x: [0, 50, 100, 260] },
+	...Object.fromEntries(['Arktis', 'Gebirge', 'Grasland', 'Küste', 'Sumpf', 'Wald', 'Wüste'].map((n) => [n, zirkel])),
+	'Erweiterte Zauberliste des Unholds': { kopf: ['Zaubergrad', 'Zauber'], x: [0, 70] },
+	'Untote zerstören': { kopf: ['Klerikerstufe', 'Untote zerstören mit HG …'], x: [0, 80] },
+	'Domänenzauber des Lebens': { kopf: ['Klerikerstufe', 'Zauber'], x: [0, 75] },
+	'Schwurzauber der Hingabe': { kopf: ['Paladinstufe', 'Zauber'], x: [0, 85] },
+	'Zauberplätze erschaffen': { kopf: ['Zauberplatzstufe', 'Zaubereipunktkosten'], x: [0, 70] },
+	'Drakonische Abstammung': { kopf: ['Drache', 'Schadensart'], x: [0, 60] }
+};
+const IN_TABELLE = new Set([...TABELLE, GRUPPE]);
+
+function stufentabelle(k) {
+	const zellen = zeilen([k.seiten[0], k.seiten[0]], (t) => TABELLE.has(t.font));
+	const teile = zellen.flatMap((z) => z.teile.map((t) => ({ ...t, top: z.top, rand: z.rand })));
+	// Schmale Tabellen laufen in der rechten Spalte weiter, breite gehen über die ganze Seite
+	const schmal = teile.some((t) => t.rand === 493 && /^\d+\. ?$/.test(t.text) && t.left < 530 && t.top < 400);
+	const reihen = [];
+	for (const t of schmal ? teile : teile.sort((a, b) => a.top - b.top || a.left - b.left)) {
+		if (t.font === '20' || !t.text.trim()) continue;
+		const x = t.left - (schmal ? t.rand : 86);
+		if (x < 30 && /^\d+\. $/.test(t.text)) reihen.push({ stufe: parseInt(t.text), merkmale: '', rest: '' });
+		const reihe = reihen.at(-1);
+		if (x < 30) continue;
+		if (x >= k.merkmale[0] && x < k.merkmale[1]) reihe.merkmale = verbinde(reihe.merkmale, t.text.trim());
+		else reihe.rest += ` ${t.text}`;
+	}
+	return reihen.map(({ stufe, merkmale, rest }, i) => {
+		const [bonus, ...werte] = rest.replace('Unbe-', 'Unbegrenzt').replace(' grenzt', '').replace(/(\+[\d,]+) (Meter|m)\b/, '$1_m').trim().split(/\s+/);
+		if (stufe !== i + 1 || bonus !== `+${Math.floor((stufe - 1) / 4) + 2}` || werte.length !== k.werte.length + k.plaetze)
+			throw new Error(`${k.name}, Stufe ${stufe}: ${rest}`);
+		const plaetze = werte.slice(k.werte.length).filter((n) => n !== '−').map(Number);
+		return {
+			merkmale: merkmale === '−' ? [] : merkmale.split(/, (?![^(]*\))/),
+			...(k.werte.length && { werte: Object.fromEntries(k.werte.map((n, j) => [n, werte[j].replace('_', ' ')])) }),
+			...(plaetze.length && { plaetze })
+		};
+	});
+}
+
+/** Fließtext der Klasse in Lesereihenfolge, ohne die Stufentabelle */
+function klassentext(k) {
+	const [erste, letzte] = k.seiten;
+	const titel = zeilen([erste, erste]).find((z) => z.font === TITEL && z.text === k.name);
+	const ohne = (t) => !TABELLE.has(t.font) && !(t.font === TITEL && t.text.trim() === k.name);
+	const breit = zeilen([erste, erste], (t) => TABELLE.has(t.font)).some((z) => z.rand === 493 && z.top > titel.top + 20);
+	const start = breit
+		? [...zeilen([erste, erste], (t) => ohne(t) && t.top < titel.top), ...zeilen([erste, erste], (t) => ohne(t) && t.top >= titel.top)]
+		: zeilen([erste, erste], ohne);
+	return [...start, ...zeilen([erste + 1, letzte])];
+}
+
+/** Wie `bloecke`, dazu Zwischenüberschriften und die Tabellen aus `SPALTEN` */
+function klassenbloecke(name, zs) {
+	const aus = [];
+	let text = [];
+	const fertig = () => {
+		if (text.length) aus.push(...bloecke('', text));
+		text = [];
+	};
+	for (let i = 0; i < zs.length; i++) {
+		const z = zs[i];
+		if (z.font !== TITEL) {
+			text.push(z);
+			continue;
+		}
+		fertig();
+		const spalten = SPALTEN[z.text];
+		if (!spalten) throw new Error(`${name}: Tabelle „${z.text}“ fehlt in SPALTEN`);
+		const reihen = [];
+		for (; IN_TABELLE.has(zs[i + 1]?.font); i++) {
+			if (zs[i + 1].font === '20') continue;
+			const reihe = spalten.x.map(() => '');
+			for (const t of zs[i + 1].teile) {
+				const von = spalten.x.findLastIndex((x) => t.left - z.rand >= x);
+				if (t.text.trim()) t.text.trim().split(/\s{2,}/).forEach((stueck, j) => (reihe[von + j] = verbinde(reihe[von + j], stueck)));
+			}
+			// Ohne erste Spalte geht die Zeile darüber weiter
+			if (reihe[0]) reihen.push(reihe);
+			else reihe.forEach((stueck, j) => stueck && (reihen.at(-1)[j] = verbinde(reihen.at(-1)[j], stueck)));
+		}
+		aus.push({ titel: z.text, text: '' }, { tabelle: [spalten.kopf, ...reihen] });
+	}
+	fertig();
+	// Satzfehler im PDF: Punkt statt Komma zwischen zwei Zaubern
+	return JSON.parse(JSON.stringify(aus).replace('Hast. Tageslicht', 'Hast, Tageslicht'));
+}
+
+function kapitel(k) {
+	const eintraege = [];
+	let abschnitt, eintrag, imKasten;
+	for (const z of klassentext(k)) {
+		if (z.font === '12') continue;
+		if (GROSS.has(z.font)) {
+			abschnitt = z.text;
+			// Die Einleitung der Anrufungen gehört zu ihrer Liste, sonst gäbe es den Namen doppelt
+			const gruppe = z.text === 'Schauerliche Anrufungen' ? z.text : undefined;
+			eintraege.push((eintrag = { name: z.text, font: z.font, gruppe, zeilen: [] }));
+			continue;
+		}
+		const inUnterklasse = abschnitt === k.unterklasse;
+		if (z.font === NEBENTITEL) {
+			const gruppe = z.text === k.unterklasse ? k.unterklasse : undefined;
+			if (gruppe || abschnitt === k.unterklasse) abschnitt = gruppe;
+			eintraege.push((eintrag = { name: z.text, font: z.font, gruppe, zeilen: [] }));
+			imKasten = false;
+		} else if (z.font === KASTEN) {
+			eintraege.push((eintrag = { name: z.text, font: z.font, zeilen: [] }));
+			imKasten = true;
+		} else if (z.font === NAME && !eintrag.zeilen.length && eintrag.font === NAME) {
+			// Zweizeilige Überschrift
+			eintrag.name = verbinde(eintrag.name, z.text);
+		} else if (z.font === NAME && (inUnterklasse || abschnitt === 'Klassenmerkmale' && eintrag.font !== NEBENTITEL || abschnitt === 'Schauerliche Anrufungen')) {
+			const gruppe = abschnitt === 'Klassenmerkmale' ? 'Grundlagen' : abschnitt;
+			eintraege.push((eintrag = { name: z.text, font: z.font, gruppe, zeilen: [] }));
+			imKasten = false;
+		} else {
+			if (z.font === NAME) z.font = ZWISCHEN;
+			else if (imKasten) z.font = z.font === KASTENPUNKT ? PUNKT : z.font === PAKET ? KOPF : 'text';
+			if (z.font === PAKET || (z.font === FETT && /^[^:]+:/.test(z.text))) {
+				for (const t of z.teile) if (t.font === z.font) t.font = KOPF;
+				z.font = KOPF;
+			}
+			if (imKasten && z.font === KOPF) for (const t of z.teile) if (t.font === PAKET) t.font = KOPF;
+			eintrag.zeilen.push(z);
+		}
+	}
+	const stufen = stufentabelle(k);
+	/** Stufe, auf der es das Merkmal zum ersten Mal gibt. Merkmale der Unterklasse nennen sie im Text, sonst zählt deren Beginn. */
+	const stufeVon = ({ name, gruppe }, text) => {
+		if (gruppe === k.unterklasse) {
+			// Die Zauber des Zirkels nennen die 9. Stufe nur als Beispiel
+			const genannt = name === 'Zauber des Zirkels' ? '3' : JSON.stringify(text).match(/(\d+)\. Stufe/)?.[1];
+			return name === gruppe ? k.ab : Number(genannt ?? k.ab);
+		}
+		const i = gruppe ? -1 : stufen.findIndex((s) => s.merkmale.some((m) => m.replace(/ \(.*/, '') === name));
+		return i < 0 ? undefined : i + 1;
+	};
+	return {
+		name: k.name,
+		unterklasse: k.unterklasse,
+		stufen,
+		merkmale: eintraege
+			.filter((e) => e.zeilen.length && e.name !== 'Klassenmerkmale')
+			.map((e) => {
+				const text = klassenbloecke(e.name, e.zeilen);
+				const stufe = stufeVon(e, text);
+				return { name: e.name, ...(e.gruppe && { gruppe: e.gruppe }), ...(stufe && { stufe }), text };
+			})
+			// „Kampfarchetypen“ ist erst ein Merkmal und später die Überschrift der Unterklassen, beides kommt zusammen
+			.filter((m, i, alle) => {
+				const erstes = alle.findIndex((n) => n.name === m.name && n.gruppe === m.gruppe);
+				if (erstes < i) alle[erstes].text.push(...m.text);
+				return erstes === i;
+			})
+	};
+}
+const kapitelListe = KLASSENKAPITEL.map(kapitel);
+
+for (const [datei, liste] of Object.entries({ zauber, zustaende, ausruestung, eigenschaften, kampfregeln: regeln, klassen: kapitelListe })) {
 	writeFileSync(new URL(`${datei}.json`, ZIEL), `[\n${liste.map((e) => JSON.stringify(e)).join(',\n')}\n]\n`);
 	console.log(`${datei}: ${liste.length}`);
 }

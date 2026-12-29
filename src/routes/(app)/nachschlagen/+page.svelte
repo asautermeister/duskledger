@@ -1,14 +1,16 @@
 <script lang="ts">
 	import GegenstandEintrag from '#lib/components/nachschlagen/GegenstandEintrag.svelte';
 	import Quelle from '#lib/components/nachschlagen/Quelle.svelte';
+	import Stufentabelle from '#lib/components/nachschlagen/Stufentabelle.svelte';
 	import Text from '#lib/components/nachschlagen/Text.svelte';
 	import ZauberEintrag from '#lib/components/nachschlagen/ZauberEintrag.svelte';
-	import { gradText, ladeWerk, schluessel, sucheGegenstaende, sucheRegeln, sucheZauber } from '#lib/nachschlagen.ts';
+	import { gradText, ladeWerk, schluessel, sucheGegenstaende, sucheMerkmale, sucheRegeln, sucheZauber } from '#lib/nachschlagen.ts';
 
 	const BEREICHE = [
 		['Zauber', 'Zauber'],
 		['Zustände', 'Zustände'],
 		['Kampfregeln', 'Kampfregeln'],
+		['Klassen', 'Klassen'],
 		['Waffe', 'Waffen'],
 		['Rüstung', 'Rüstungen'],
 		['Ausrüstung', 'Ausrüstung'],
@@ -18,8 +20,9 @@
 
 	let suche = $state('');
 	let bereich = $state('');
-	/** Klasse und Grad gibt es nur bei Zaubern */
+	/** Den Grad gibt es nur bei Zaubern, die Klasse auch bei ihren Merkmalen */
 	let mitZaubern = $derived(!bereich || bereich === 'Zauber');
+	let mitKlasse = $derived(mitZaubern || bereich === 'Klassen');
 	let klasse = $state('');
 	let grad = $state('');
 </script>
@@ -32,6 +35,7 @@
 	{const zauber = $derived(!mitZaubern ? [] : sucheZauber(werk, { suche, klasse: klasse || undefined, grad: grad === '' ? undefined : Number(grad) }))}
 	{const zustaende = $derived((bereich && bereich !== 'Zustände') || (mitZaubern && (klasse || grad)) ? [] : werk.zustaende.filter((z) => schluessel(z.name).includes(schluessel(suche))))}
 	{const kampfregeln = $derived((bereich && bereich !== 'Kampfregeln') || (mitZaubern && (klasse || grad)) ? [] : sucheRegeln(werk, suche))}
+	{const klassen = $derived((bereich && bereich !== 'Klassen') || (mitZaubern && grad) ? [] : sucheMerkmale(werk, suche, klasse))}
 	{const gegenstaende = $derived(mitZaubern && (bereich || klasse || grad) ? [] : sucheGegenstaende(werk, suche, bereich))}
 	<search>
 		<label class="suche">Suche <input type="search" autocomplete="off" enterkeyhint="search" bind:value={suche} /></label>
@@ -42,14 +46,16 @@
 				{#each BEREICHE as [wert, name] (wert)}<option value={wert}>{name}</option>{/each}
 			</select>
 		</label>
-		{#if mitZaubern}
-			<label>
+		{#if mitKlasse}
+			<label class={{ suche: !mitZaubern }}>
 				Klasse
 				<select bind:value={klasse}>
 					<option value="">Alle</option>
-					{#each [...new Set(werk.zauber.flatMap((z) => z.klassen))].sort() as k (k)}<option>{k}</option>{/each}
+					{#each werk.klassen as k (k.name)}<option>{k.name}</option>{/each}
 				</select>
 			</label>
+		{/if}
+		{#if mitZaubern}
 			<label>
 				Grad
 				<select bind:value={grad}>
@@ -94,7 +100,25 @@
 			{/each}
 		</section>
 	{/if}
-	{#each BEREICHE.slice(3) as [art, titel] (art)}
+	{#each klassen as { klasse: k, merkmale } (k.name)}
+		<section>
+			<h2>{k.name} <span class="leise">{suche ? merkmale.length : ''}</span></h2>
+			{#if !suche}
+				<details>
+					<summary><strong>Stufentabelle</strong></summary>
+					<Stufentabelle klasse={k} />
+				</details>
+			{/if}
+			<!-- Klasse und Unterklasse können gleich heißende Merkmale haben -->
+			{#each merkmale as m, i (`${m.name}${i}`)}
+				<details>
+					<summary><strong>{m.name}</strong>{#if m.stufe || m.gruppe}<small>{[m.gruppe !== m.name && m.gruppe, m.stufe && `Stufe ${m.stufe}`].filter(Boolean).join(', ')}</small>{/if}</summary>
+					<Text text={m.text} />
+				</details>
+			{/each}
+		</section>
+	{/each}
+	{#each BEREICHE.slice(4) as [art, titel] (art)}
 		{const treffer = $derived(gegenstaende.filter((g) => g.art === art))}
 		{#if treffer.length}
 			<section>
@@ -108,7 +132,7 @@
 			</section>
 		{/if}
 	{/each}
-	{#if !zauber.length && !zustaende.length && !kampfregeln.length && !gegenstaende.length}
+	{#if !zauber.length && !zustaende.length && !kampfregeln.length && !klassen.length && !gegenstaende.length}
 		<p role="status">Nichts gefunden. Enthalten sind nur die frei verfügbaren Regeln, nicht alles aus den Büchern.</p>
 	{/if}
 	<Quelle />
@@ -135,7 +159,7 @@
 	}
 	details {
 		border-bottom: 1px solid var(--violett);
-		/* Über 500 Einträge: nur zeichnen, was zu sehen ist */
+		/* Über 900 Einträge: nur zeichnen, was zu sehen ist */
 		content-visibility: auto;
 		contain-intrinsic-block-size: auto 60px;
 	}
