@@ -12,6 +12,8 @@ export type Konto = {
 	gesperrt: 0 | 1;
 	sitzungsversion: number;
 	angelegt_am: number;
+	/** verknüpftes Konto bei Pocket ID, siehe oidc.ts */
+	oidc: string | null;
 };
 
 /** Runden anlegen und dafür einladen. Wer eine Runde schon leitet, behält sie auch ohne dieses Recht. */
@@ -20,7 +22,7 @@ export const darfLeiten = (konto: { rolle: Rolle } | null | undefined) => konto?
 /** Fehler, dessen Text der Nutzer sehen darf */
 export class Abgelehnt extends Error {}
 
-const FELDER = 'id, name, rolle, passwort_hash, gesperrt, sitzungsversion, angelegt_am';
+const FELDER = 'id, name, rolle, passwort_hash, gesperrt, sitzungsversion, angelegt_am, oidc';
 
 export const MAX_NAME = 40;
 const saubererName = (name: string) => name.normalize('NFC').trim().replace(/\s+/g, ' ');
@@ -60,6 +62,25 @@ export async function aenderePasswort(id: number, bisher: string, neu: string): 
 	if (!(await pruefePasswort(bisher, holeKonto(id)?.passwort_hash))) throw new Abgelehnt('Das bisherige Passwort stimmt nicht.');
 	return setzePasswortHash(id, await hashePasswort(neu));
 }
+
+export async function pruefeEigenesPasswort(id: number, passwort: string) {
+	if (!(await pruefePasswort(passwort, holeKonto(id)?.passwort_hash))) throw new Abgelehnt('Das Passwort stimmt nicht.');
+}
+
+export const findeOidc = (oidc: string) => db().prepare(`SELECT ${FELDER} FROM persons WHERE oidc = ?`).get(oidc) as Konto | undefined;
+
+/** false, wenn die Kennung schon zu einem anderen Konto gehört */
+export function verknuepfeOidc(id: number, oidc: string): boolean {
+	return db().transaction(() => {
+		const anderes = findeOidc(oidc);
+		if (anderes && anderes.id !== id) return false;
+		db().prepare('UPDATE persons SET oidc = ? WHERE id = ?').run(oidc, id);
+		return true;
+	})();
+}
+
+/** Aussperren kann man sich damit nicht, jedes Konto hat ein Passwort */
+export const loeseOidc = (id: number) => void db().prepare('UPDATE persons SET oidc = NULL WHERE id = ?').run(id);
 
 export function meldeGeraeteAb(id: number): Konto {
 	db().prepare('UPDATE persons SET sitzungsversion = sitzungsversion + 1 WHERE id = ?').run(id);

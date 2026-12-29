@@ -71,6 +71,22 @@ rm /tmp/duskledger.db
 docker compose start app
 ```
 
+## Anmelden mit Pocket ID
+
+Optional, zusätzlich zum Passwort. Geht auch mit anderen Anbietern, die OpenID Connect sprechen.
+
+1. In Pocket ID einen OIDC-Client anlegen, mit der Callback-URL `https://duskledger.example.org/login/oidc/callback`
+   (deine Adresse aus `ORIGIN`). PKCE darf eingeschaltet sein. Ist der Client auf Gruppen beschränkt, müssen deine Spieler in einer davon sein.
+2. `OIDC_ISSUER` (Adresse von Pocket ID, ohne `/` am Ende), `OIDC_CLIENT_ID` und `OIDC_CLIENT_SECRET` in `.env`
+   eintragen, dann `docker compose up -d`.
+3. Mit dem Passwort anmelden und unter *Profil* → *Pocket ID* verknüpfen.
+
+Neue Konten entstehen so nicht, dafür braucht es weiter eine Einladung. Der Container muss Pocket ID unter der Adresse
+aus `OIDC_ISSUER` erreichen. Klappt etwas nicht, steht der Grund in `docker compose logs app`.
+
+Wechselt die Adresse von Pocket ID, gelten die Verknüpfungen nicht mehr. Dann mit dem Passwort anmelden und neu
+verknüpfen.
+
 ## Admin-Passwort vergessen
 
 `ADMIN_RESET=1` in `.env` setzen, `docker compose up -d`, den Link aus `docker compose logs app` öffnen, die Zeile

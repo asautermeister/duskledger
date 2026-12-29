@@ -1,11 +1,14 @@
 import { redirect } from '@sveltejs/kit';
 import { meldeAnMitLimit } from '#lib/server/anmeldung.ts';
+import { anbieter } from '#lib/server/oidc.ts';
 import { adresse, feld, versuche } from '#lib/server/formular.ts';
 import { sicheresZiel, starteSitzung } from '#lib/server/sitzung.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals, url }) => {
-	if (locals.nutzer) redirect(303, sicheresZiel(url.searchParams.get('ziel')));
+	const ziel = sicheresZiel(url.searchParams.get('ziel'));
+	if (locals.nutzer) redirect(303, ziel);
+	return { anbieter: anbieter()?.name ?? null, ziel, oidc: url.searchParams.get('oidc') };
 };
 
 export const actions: Actions = {
