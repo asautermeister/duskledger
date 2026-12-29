@@ -1,16 +1,19 @@
 <script lang="ts">
+	import { SELTENHEITEN } from '#lib/charakter.ts';
 	import GegenstandEintrag from '#lib/components/nachschlagen/GegenstandEintrag.svelte';
+	import MagischEintrag from '#lib/components/nachschlagen/MagischEintrag.svelte';
 	import Quelle from '#lib/components/nachschlagen/Quelle.svelte';
 	import Stufentabelle from '#lib/components/nachschlagen/Stufentabelle.svelte';
 	import Text from '#lib/components/nachschlagen/Text.svelte';
 	import ZauberEintrag from '#lib/components/nachschlagen/ZauberEintrag.svelte';
-	import { gradText, ladeWerk, schluessel, sucheGegenstaende, sucheMerkmale, sucheRegeln, sucheZauber } from '#lib/nachschlagen.ts';
+	import { gradText, ladeWerk, schluessel, seltenheitText, sucheGegenstaende, sucheMagisches, sucheMerkmale, sucheRegeln, sucheZauber } from '#lib/nachschlagen.ts';
 
 	const BEREICHE = [
 		['Zauber', 'Zauber'],
 		['Zustände', 'Zustände'],
 		['Kampfregeln', 'Kampfregeln'],
 		['Klassen', 'Klassen'],
+		['Magisch', 'Magische Gegenstände'],
 		['Waffe', 'Waffen'],
 		['Rüstung', 'Rüstungen'],
 		['Ausrüstung', 'Ausrüstung'],
@@ -25,6 +28,7 @@
 	let mitKlasse = $derived(mitZaubern || bereich === 'Klassen');
 	let klasse = $state('');
 	let grad = $state('');
+	let seltenheit = $state('');
 </script>
 
 <svelte:head><title>Nachschlagen – Duskledger</title></svelte:head>
@@ -37,6 +41,7 @@
 	{const kampfregeln = $derived((bereich && bereich !== 'Kampfregeln') || (mitZaubern && (klasse || grad)) ? [] : sucheRegeln(werk, suche))}
 	{const klassen = $derived((bereich && bereich !== 'Klassen') || (mitZaubern && grad) ? [] : sucheMerkmale(werk, suche, klasse))}
 	{const gegenstaende = $derived(mitZaubern && (bereich || klasse || grad) ? [] : sucheGegenstaende(werk, suche, bereich))}
+	{const magisches = $derived((bereich && bereich !== 'Magisch') || (mitZaubern && (klasse || grad)) ? [] : sucheMagisches(werk, suche, bereich ? seltenheit : ''))}
 	<search>
 		<label class="suche">Suche <input type="search" autocomplete="off" enterkeyhint="search" bind:value={suche} /></label>
 		<label class="suche">
@@ -62,6 +67,16 @@
 					<option value="">Alle</option>
 					<option value="0">Zaubertricks</option>
 					{#each { length: 9 }, i (i)}<option value={String(i + 1)}>Grad {i + 1}</option>{/each}
+				</select>
+			</label>
+		{/if}
+		{#if bereich === 'Magisch'}
+			<label class="suche">
+				Seltenheit
+				<select bind:value={seltenheit}>
+					<option value="">Alle</option>
+					<!-- Artefakte enthält das SRD in dieser Liste nicht -->
+					{#each SELTENHEITEN.filter((s) => s !== 'Artefakt') as s (s)}<option>{s}</option>{/each}
 				</select>
 			</label>
 		{/if}
@@ -118,7 +133,18 @@
 			{/each}
 		</section>
 	{/each}
-	{#each BEREICHE.slice(4) as [art, titel] (art)}
+	{#if magisches.length}
+		<section>
+			<h2>Magische Gegenstände <span class="leise">{magisches.length}</span></h2>
+			{#each magisches as m (m.name)}
+				<details>
+					<summary><strong>{m.name}</strong><small>{m.kategorie}, {seltenheitText(m)}</small></summary>
+					<MagischEintrag {m} />
+				</details>
+			{/each}
+		</section>
+	{/if}
+	{#each BEREICHE.slice(5) as [art, titel] (art)}
 		{const treffer = $derived(gegenstaende.filter((g) => g.art === art))}
 		{#if treffer.length}
 			<section>
@@ -132,7 +158,7 @@
 			</section>
 		{/if}
 	{/each}
-	{#if !zauber.length && !zustaende.length && !kampfregeln.length && !klassen.length && !gegenstaende.length}
+	{#if !zauber.length && !zustaende.length && !kampfregeln.length && !klassen.length && !gegenstaende.length && !magisches.length}
 		<p role="status">Nichts gefunden. Enthalten sind nur die frei verfügbaren Regeln, nicht alles aus den Büchern.</p>
 	{/if}
 	<Quelle />
@@ -159,7 +185,7 @@
 	}
 	details {
 		border-bottom: 1px solid var(--violett);
-		/* Über 900 Einträge: nur zeichnen, was zu sehen ist */
+		/* Über 1000 Einträge: nur zeichnen, was zu sehen ist */
 		content-visibility: auto;
 		contain-intrinsic-block-size: auto 60px;
 	}

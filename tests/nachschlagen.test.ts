@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { eigenschaftZu, findeGegenstand, findeKlasse, findeMerkmal, findeZauber, findeZustand, stufenwerte, sucheGegenstaende, sucheMerkmale, sucheRegeln, sucheZauber, type Block, type Werk } from '#lib/nachschlagen.ts';
+import { eigenschaftZu, findeGegenstand, findeKlasse, findeMagisches, findeMerkmal, findeZauber, findeZustand, stufenwerte, sucheGegenstaende, sucheMagisches, sucheMerkmale, sucheRegeln, sucheVorlagen, sucheZauber, type Block, type Werk } from '#lib/nachschlagen.ts';
+import { gegenstandSchema, SELTENHEITEN } from '#lib/charakter.ts';
+import { wirkungText } from '#lib/gegenstaende.ts';
 import { ZUSTAENDE } from '#lib/spielstand.ts';
 import { lies } from './hilfe.ts';
 
@@ -10,7 +12,8 @@ const werk: Werk = {
 	ausruestung: lies('src/lib/srd/ausruestung.json'),
 	eigenschaften: lies('src/lib/srd/eigenschaften.json'),
 	kampfregeln: lies('src/lib/srd/kampfregeln.json'),
-	klassen: lies('src/lib/srd/klassen.json')
+	klassen: lies('src/lib/srd/klassen.json'),
+	magie: lies('src/lib/srd/magie.json')
 };
 const saetze = (text: Block[]) =>
 	text.flatMap((b) => (typeof b === 'string' ? [b] : 'titel' in b ? [b.titel, b.text] : 'liste' in b ? b.liste : b.tabelle.flat()));
@@ -26,7 +29,7 @@ test('alle Zauber des SRD sind da und vollständig', () => {
 });
 
 test('beim Auslesen bleiben keine Reste aus dem PDF hängen', () => {
-	for (const { name, text } of [...werk.zauber, ...werk.zustaende, ...werk.ausruestung, ...werk.eigenschaften, ...werk.kampfregeln, ...werk.klassen.flatMap((k) => k.merkmale)]) {
+	for (const { name, text } of [...werk.zauber, ...werk.zustaende, ...werk.ausruestung, ...werk.eigenschaften, ...werk.kampfregeln, ...werk.magie, ...werk.klassen.flatMap((k) => k.merkmale)]) {
 		const alles = saetze(text).filter(Boolean).join(' ');
 		assert.doesNotMatch(alles, /Systemreferenzdokument|Wiederverkauf|[•<>]|&\w+;|\s{2}/, name);
 		// Trennung am Zeilenende, erlaubt ist nur „Stärke- und Geschicklichkeitswurf“ oder „weder Flug- noch Schwimmbewegungsrate“
@@ -80,6 +83,7 @@ test('Gegenstände aus dem Bogen finden', () => {
 	for (const [name, erwartet] of [
 		['Rapier', 'Rapier'],
 		['Kraller (Dolch)', 'Dolch'],
+		['Dolch +1', 'Dolch'],
 		['Dolch (vergiftet)', 'Dolch'],
 		['Handarmbrust', 'Armbrust (Handarmbrust)'],
 		['Lederrüstung', 'Leder'],
@@ -178,4 +182,59 @@ test('Klassen und Merkmale aus dem Bogen finden', () => {
 	assert.deepEqual(sucheMerkmale(werk, 'gibtesnicht'), []);
 	assert.equal(stufenwerte(findeKlasse(werk, 'Barde')!.stufen[2]), 'Bekannte Zaubertricks 2, Bekannte Zauber 6, Zauberplätze 4/2');
 	assert.equal(stufenwerte(findeKlasse(werk, 'Mönch')!.stufen[0]), 'Kampfkünste 1W4');
+});
+
+test('Magische Gegenstände: vollständig, Seltenheit und Einstimmung wie in der englischen Fassung', () => {
+	assert.equal(werk.magie.length, 239);
+	assert.equal(new Set(werk.magie.map((m) => m.name)).size, 239);
+	const einzeln = (s: string) => werk.magie.filter((m) => m.seltenheit.length === 1 && m.seltenheit[0] === s).length;
+	assert.deepEqual(['gewöhnlich', 'ungewöhnlich', 'selten', 'sehr selten', 'legendär'].map(einzeln), [1, 70, 80, 48, 27]);
+	assert.equal(werk.magie.filter((m) => m.einstimmung).length, 124);
+	for (const m of werk.magie) {
+		assert.ok(m.text.length && m.kategorie, m.name);
+		assert.ok(m.seltenheit.length && m.seltenheit.every((s) => SELTENHEITEN.includes(s)), m.name);
+		// Ohne Ausführungen wüsste die Übernahme nicht, welche Seltenheit gilt
+		assert.ok(m.seltenheit.length === 1 || m.ausfuehrungen, m.name);
+		for (const b of m.text)
+			if (typeof b === 'object' && 'tabelle' in b) for (const z of b.tabelle) assert.ok(z.length === b.tabelle[0].length && z.every(Boolean), `${m.name}: ${z}`);
+	}
+});
+
+test('Magische Gegenstände aus dem Bogen finden', () => {
+	for (const [name, erwartet] of [
+		['Elfenumhang', 'Elfenumhang'],
+		['elfen-umhang', 'Elfenumhang'],
+		['Schild +1', 'Schild, +1, +2 oder +3'],
+		['Gürtel der Frostriesenstärke', 'Gürtel der Riesenstärke'],
+		['Ionenstein (Schutz)', 'Ionenstein'],
+		['Glücksstein', undefined],
+		['Stein des Glücks', 'Stein des Glücks (Glücksstein)'],
+		['Anhänger der Gesundheit (gegen Krankheiten)', 'Anhänger der Gesundheit (gegen Krankheiten)'],
+		['Schild', undefined],
+		['', undefined]
+	] as const) {
+		assert.equal(findeMagisches(werk, name)?.name, erwartet, name);
+	}
+	assert.equal(sucheMagisches(werk, 'ring')[0].name, 'Ring der Bewegungsfreiheit');
+	assert.ok(sucheMagisches(werk, '', 'legendär').some((m) => m.name === 'Kristallkugel'));
+	assert.deepEqual(sucheMagisches(werk, 'feuerriesen').map((m) => m.name), ['Gürtel der Riesenstärke', 'Trank der Riesenstärke']);
+});
+
+test('Vorlagen passen ins Format und tragen die Wirkung', () => {
+	const alle = [...'abcdefghijklmnopqrstuvwxyz'].flatMap((b) => sucheVorlagen(werk, b));
+	for (const { gegenstand } of alle) assert.ok(gegenstandSchema.safeParse(gegenstand).success, gegenstand.name);
+	const vorlage = (name: string) => sucheVorlagen(werk, name)[0].gegenstand;
+	assert.deepEqual(vorlage('Elfenumhang'), {
+		name: 'Elfenumhang',
+		angelegt: true,
+		seltenheit: 'ungewöhnlich',
+		einstimmung: true,
+		wirkung: { vorteil: ['Heimlichkeit'] },
+		notiz: 'Wirkt nur mit aufgesetzter Kapuze.'
+	});
+	assert.deepEqual(vorlage('Rüstung +2').wirkung, { rk: 2 });
+	assert.deepEqual(vorlage('Gürtel der Hügelriesen').wirkung, { attribute: { STR: 21 } });
+	assert.equal(wirkungText(vorlage('Stein des Glücks').wirkung), 'Rettungswürfe +1, Initiative +1, alle Fertigkeiten +1');
+	assert.deepEqual(vorlage('Fackel'), { name: 'Fackel', angelegt: true });
+	assert.deepEqual(sucheVorlagen(werk, ' '), []);
 });

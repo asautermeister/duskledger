@@ -4,6 +4,7 @@
 	import Dialog from '#lib/components/Dialog.svelte';
 	import Haken from '#lib/components/Haken.svelte';
 	import GegenstandFelder from '#lib/components/maske/GegenstandFelder.svelte';
+	import GegenstandVorlage from '#lib/components/nachschlagen/GegenstandVorlage.svelte';
 	import GegenstandRegel from '#lib/components/nachschlagen/GegenstandRegel.svelte';
 	import { brauchtEinstimmung, eingestimmtAnzahl, entferneGegenstand, MAX_EINSTIMMUNG, setzeGegenstand, wirkt, wirkungText } from '#lib/gegenstaende.ts';
 
@@ -90,6 +91,7 @@
 			void speichere();
 		}}
 	>
+		{#if offen?.stelle === undefined}<GegenstandVorlage waehle={(g) => (entwurf = g)} />{/if}
 		<GegenstandFelder bind:a={entwurf} />
 		{#if fehler.length}
 			<div role="alert">

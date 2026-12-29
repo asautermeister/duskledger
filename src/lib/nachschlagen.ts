@@ -1,3 +1,4 @@
+import type { Ausruestung, Wirkung } from './charakter.ts';
 import { klassenschluessel } from './klassen.ts';
 
 /** Regeltexte aus dem deutschen SRD 5.1, siehe src/lib/srd/ und docs/regeln.md */
@@ -32,6 +33,22 @@ export type Gegenstand = {
 	heimlichkeit?: string;
 	text: Block[];
 };
+type Seltenheit = NonNullable<Ausruestung['seltenheit']>;
+/** `wirkung` und `notiz` hat scripts/srd-lesen.mjs aus dem Text übertragen, damit sie im Bogen zählen */
+type Uebernahme = { wirkung?: Wirkung; notiz?: string };
+export type Ausfuehrung = { name: string; seltenheit: Seltenheit } & Uebernahme;
+export type Magisches = {
+	name: string;
+	/** Mit Zusatz, wie „Waffe (beliebiges Schwert)“ */
+	kategorie: string;
+	/** Mehrere, wenn sie von der Ausführung abhängt */
+	seltenheit: Seltenheit[];
+	/** Wie im SRD: „Einstimmung durch einen Paladin“ */
+	einstimmung?: string;
+	/** Etwa „Rüstung +1“ oder „Gürtel der Hügelriesenstärke“ */
+	ausfuehrungen?: Ausfuehrung[];
+	text: Block[];
+} & Uebernahme;
 export type Eigenschaft = { name: string; text: Block[] };
 /** Kampfregel, `gruppe` ist der Abschnitt im SRD. Dessen Einleitung heißt wie der Abschnitt selbst. */
 export type Regel = { name: string; gruppe: string; text: Block[] };
@@ -44,6 +61,7 @@ export type Werk = {
 	zustaende: ZustandText[];
 	ausruestung: Gegenstand[];
 	eigenschaften: Eigenschaft[];
+	magie: Magisches[];
 	kampfregeln: Regel[];
 	klassen: Klasse[];
 };
@@ -58,15 +76,17 @@ export function ladeWerk(): Promise<Werk> {
 		import('./srd/ausruestung.json'),
 		import('./srd/eigenschaften.json'),
 		import('./srd/kampfregeln.json'),
-		import('./srd/klassen.json')
+		import('./srd/klassen.json'),
+		import('./srd/magie.json')
 	]).then(
-		([z, s, a, e, r, k]) => ({
+		([z, s, a, e, r, k, m]) => ({
 			zauber: z.default as ZauberText[],
 			zustaende: s.default as ZustandText[],
 			ausruestung: a.default as Gegenstand[],
 			eigenschaften: e.default as Eigenschaft[],
 			kampfregeln: r.default as Regel[],
-			klassen: k.default as Klasse[]
+			klassen: k.default as Klasse[],
+			magie: m.default as Magisches[]
 		}),
 		(fehler) => {
 			werk = undefined;
@@ -138,7 +158,7 @@ const andereGegenstaende = new Map(Object.entries(ANDERE_GEGENSTAENDE).map(([von
 const ganz = (name: string) => schluessel(name.replace(/[()]/g, ' '));
 
 /**
- * Gegenstand zu einem Namen aus dem Bogen. „Dolch (vergiftet)“ und „Kraller (Dolch)“ finden den Dolch.
+ * Gegenstand zu einem Namen aus dem Bogen. „Dolch (vergiftet)“, „Dolch +1“ und „Kraller (Dolch)“ finden den Dolch.
  * Passt ein Name auf mehrere Einträge, gibt es keinen Treffer.
  */
 export function findeGegenstand(werk: Werk, name: string, arten?: Gegenstand['art'][]): Gegenstand | undefined {
@@ -150,11 +170,54 @@ export function findeGegenstand(werk: Werk, name: string, arten?: Gegenstand['ar
 		const ohneZusatz = liste.filter((g) => schluessel(g.name) === schluessel(nach));
 		return ohneZusatz.length === 1 ? ohneZusatz[0] : undefined;
 	};
-	for (const n of [name, name.replace(/\([^)]*\)/g, ''), ...[...name.matchAll(/\(([^)]*)\)/g)].map((m) => m[1])]) {
+	const ohneBonus = name.replace(/\s*\+\d+$/, '');
+	for (const n of [ohneBonus, ohneBonus.replace(/\([^)]*\)/g, ''), ...[...name.matchAll(/\(([^)]*)\)/g)].map((m) => m[1])]) {
 		const treffer = n.trim() && suche(n);
 		if (treffer) return treffer;
 	}
 	return undefined;
+}
+
+/** Magischer Gegenstand zu einem Namen aus dem Bogen, auch in einer Ausführung wie „Schild +1“ */
+export function findeMagisches(werk: Werk, name: string): Magisches | undefined {
+	const s = ganz(name);
+	if (!s) return undefined;
+	return (
+		werk.magie.find((m) => ganz(m.name) === s || m.ausfuehrungen?.some((a) => ganz(a.name) === s)) ??
+		werk.magie.find((m) => schluessel(m.name) === schluessel(name))
+	);
+}
+
+/** Treffer im Namen, in der Kategorie oder in einer Ausführung, am Anfang des Namens zuerst */
+export function sucheMagisches(werk: Werk, suche: string, seltenheit?: string): Magisches[] {
+	const s = ganz(suche);
+	const rang = (m: Magisches) => {
+		if (ganz(m.name).startsWith(s)) return 0;
+		if (ganz(m.name).includes(s) || m.ausfuehrungen?.some((a) => ganz(a.name).includes(s))) return 1;
+		return ganz(m.kategorie).includes(s) ? 2 : 3;
+	};
+	return werk.magie.filter((m) => (!seltenheit || m.seltenheit.some((x) => x === seltenheit)) && rang(m) < 3).sort((a, b) => rang(a) - rang(b));
+}
+
+export const seltenheitText = (m: Magisches) => (m.seltenheit.length > 1 ? `${m.seltenheit[0]} bis ${m.seltenheit.at(-1)}` : m.seltenheit[0]);
+
+export type Vorlage = { hinweis: string; gegenstand: Ausruestung };
+
+/** Gegenstände, die sich in den Bogen übernehmen lassen, je Ausführung einer. Zuerst der Anfang des Namens, dann Magisches. */
+export function sucheVorlagen(werk: Werk, suche: string): Vorlage[] {
+	const s = ganz(suche);
+	if (!s) return [];
+	const magisch = werk.magie.flatMap((m) =>
+		(m.ausfuehrungen ?? [{ name: m.name, seltenheit: m.seltenheit[0], wirkung: m.wirkung, notiz: m.notiz }]).map(
+			({ name, seltenheit, wirkung, notiz }): Vorlage => ({
+				hinweis: `${m.kategorie}, ${seltenheit}`,
+				gegenstand: { name, angelegt: true, seltenheit, ...(m.einstimmung && { einstimmung: true }), ...(wirkung && { wirkung }), ...(notiz && { notiz }) }
+			})
+		)
+	);
+	const einfach = werk.ausruestung.map((g): Vorlage => ({ hinweis: g.gruppe ?? g.art, gegenstand: { name: g.name, angelegt: true } }));
+	const rang = (v: Vorlage) => (ganz(v.gegenstand.name).startsWith(s) ? 0 : 1);
+	return [...magisch, ...einfach].filter((v) => ganz(v.gegenstand.name).includes(s)).sort((a, b) => rang(a) - rang(b));
 }
 
 export const eigenschaftZu = (werk: Werk, name: string) => werk.eigenschaften.find((e) => e.name === name.replace(/ \(.*$/, ''));

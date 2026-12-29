@@ -34,13 +34,16 @@ const bonus = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
 /** Wirkung in Worten, etwa „RK +1, Vorteil auf Heimlichkeit“. Leer ohne Wirkung. */
 export function wirkungText(w: Wirkung | undefined): string {
 	if (!w) return '';
+	// Der Glücksstein hilft bei allem, das soll nicht 18 Einträge füllen
+	const erster = w.fertigkeiten?.[FERTIGKEIT_NAMEN[0]];
+	const gleich = FERTIGKEIT_NAMEN.every((f) => w.fertigkeiten?.[f] === erster) && erster;
 	const zahlen: [string, number | undefined][] = [
 		['RK', w.rk],
 		['Rettungswürfe', w.rettungswuerfe],
 		['Initiative', w.initiative],
 		['Zauber-SG', w.zauberSg],
 		['Zauberangriff', w.zauberangriff],
-		...FERTIGKEIT_NAMEN.map((f): [string, number | undefined] => [f, w.fertigkeiten?.[f]])
+		...(gleich ? [['alle Fertigkeiten', gleich] as [string, number]] : FERTIGKEIT_NAMEN.map((f): [string, number | undefined] => [f, w.fertigkeiten?.[f]]))
 	];
 	return [
 		...zahlen.flatMap(([name, n]) => (n ? [`${name} ${bonus(n)}`] : [])),
