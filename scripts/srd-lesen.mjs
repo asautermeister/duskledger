@@ -1,4 +1,4 @@
-// Liest Zauber und Zustände aus dem deutschen SRD 5.1 (CC BY 4.0) nach src/lib/srd/.
+// Liest Zauber, Zustände und Ausrüstung aus dem deutschen SRD 5.1 (CC BY 4.0) nach src/lib/srd/.
 // Vorher: pdftohtml -xml -i SRD_CC_v5.1_DE.pdf srd   (Paket poppler-utils, Quelle in docs/regeln.md)
 // Aufruf: node scripts/srd-lesen.mjs srd.xml
 // Die englischen Namen stehen nicht im PDF und bleiben aus der vorhandenen zauber.json erhalten.
@@ -211,7 +211,125 @@ const zauber = eintraege(SEITEN.zauber).map(({ name, zeilen }) => {
 });
 const zustaende = eintraege(SEITEN.zustaende).map(({ name, zeilen }) => ({ name, text: bloecke(name, zeilen) }));
 
-for (const [datei, liste] of Object.entries({ zauber, zustaende })) {
+
+// --- Ausrüstung ---
+const buch = zeilen([65, 76]);
+const NEBENTITEL = '13', PAKET = '28', GRUPPE = '27';
+const UEBERSCHRIFT = new Set([...GROSS, NEBENTITEL, NAME]);
+/** Fließtext zwischen zwei Überschriften, ohne die Tabellen, die auf denselben Seiten stehen */
+function absaetze([von, font], [bis, fontBis], tabellenschrift = false) {
+	const a = buch.findIndex((z) => z.text === von && z.font === font);
+	const b = buch.findIndex((z, i) => i > a && z.text === bis && z.font === fontBis);
+	if (a < 0 || b < 0) throw new Error(`Abschnitt „${von}“ nicht gefunden`);
+	const teil = buch.slice(a + 1, b).filter((z) => tabellenschrift || !(TABELLE.has(z.font) || z.font === GRUPPE || z.font === TITEL));
+	if (tabellenschrift) {
+		for (const z of teil) {
+			for (const t of z.teile) if (t.font === PAKET) t.font = KOPF;
+			z.font = z.font === PAKET ? KOPF : 'text';
+		}
+	}
+	const texte = new Map();
+	// Nach einer Zwischenüberschrift gehört der Text nicht mehr zum letzten Stichwort
+	const teile = [[]];
+	for (const z of teil) UEBERSCHRIFT.has(z.font) ? teile.push([]) : teile.at(-1).push(z);
+	for (const abschnitt of teile) {
+		let name;
+		for (const block of bloecke(von, abschnitt)) {
+			if (block.titel) texte.set((name = block.titel.replace(/:$/, '')), [block.text]);
+			else if (name) texte.get(name).push(block);
+		}
+	}
+	return texte;
+}
+
+/** Tabellen laufen über die Spaltengrenze. Zellen trennt ein eigenes Textstück oder mindestens zwei Leerzeichen. */
+function tabellenzeilen(orte) {
+	const aus = [];
+	for (const [seite, von, bis, links = 0, rechts = 999] of orte) {
+		const teile = [...seiten[seite - 1].matchAll(/<text top="(\d+)" left="(\d+)" width="\d+" height="\d+" font="(\d+)"[^>]*>(.*?)<\/text>/g)]
+			.map(([, top, left, font, text]) => ({ top: +top, left: +left, font, text: klar(text) }))
+			.filter((t) => t.text.trim() && t.top >= von && t.top <= bis && t.left >= links && t.left < rechts && (TABELLE.has(t.font) || t.font === GRUPPE) && t.font !== '20')
+			.sort((a, b) => a.top - b.top || a.left - b.left);
+		let zeile;
+		for (const t of teile) {
+			if (!zeile || t.top - zeile.top > 5) aus.push((zeile = { top: t.top, gruppe: t.font === GRUPPE, stuecke: [] }));
+			zeile.stuecke.push(t);
+		}
+	}
+	const fertig = [];
+	for (const z of aus) {
+		const zellen = z.stuecke.sort((a, b) => a.left - b.left).flatMap((t) => t.text.trim().split(/\s{2,}/));
+		if (z.gruppe) fertig.push({ gruppe: zellen.join(' ') });
+		else if (zellen.length > 1) fertig.push({ zellen });
+		// Umbruch: „(voll)“ steht unter dem Gewicht, alles andere unter dem Namen
+		else if (zellen[0] === '(voll)') fertig.at(-1).zellen[2] += ' (voll)';
+		else fertig.at(-1).zellen[0] += ` ${zellen[0]}`;
+	}
+	return fertig;
+}
+const wert = (s) => (s === '−' ? undefined : s);
+const ohneLeere = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+
+const eigenschaftTexte = absaetze(['Waffeneigenschaften', NEBENTITEL], ['Improvisierte Waffen', NAME]);
+const besondere = ['Lanze', 'Netz'];
+const eigenschaften = [...eigenschaftTexte].filter(([n]) => !besondere.includes(n)).map(([name, text]) => ({ name, text }));
+
+const ausruestung = [];
+let gruppe;
+for (const z of tabellenzeilen([[69, 575, 1050], [70, 115, 345]])) {
+	if (z.gruppe) { gruppe = z.gruppe; continue; }
+	const [name, kosten, schaden, gewicht, eigen] = z.zellen;
+	ausruestung.push(ohneLeere({
+		name, art: 'Waffe', gruppe, kosten, gewicht: wert(gewicht), schaden: wert(schaden),
+		eigenschaften: wert(eigen)?.split(/, (?![^(]*\))/).map((e) => e[0].toUpperCase() + e.slice(1)),
+		text: besondere.includes(name) ? eigenschaftTexte.get(name) : []
+	}));
+}
+
+const ruestungTexte = absaetze(['Rüstung', '16'], ['Rüstung', TITEL]);
+/** Was für alle Rüstungen einer Kategorie gilt, steht im PDF unter der Zwischenüberschrift */
+const kategorie = Object.fromEntries(['Leichte Rüstung', 'Mittelschwere Rüstung', 'Schwere Rüstung'].map((k) => {
+	const a = buch.findIndex((z) => z.text === k && z.font === NEBENTITEL);
+	const b = buch.findIndex((z, i) => i > a && z.font === KOPF);
+	return [k, bloecke(k, buch.slice(a + 1, b))];
+}));
+for (const z of tabellenzeilen([[67, 525, 810]])) {
+	if (z.gruppe) { gruppe = z.gruppe; continue; }
+	const [name, kosten, rk, staerke, heimlichkeit, gewicht] = z.zellen;
+	const text = name === 'Schild' ? ruestungTexte.get('Schilde') : ruestungTexte.get(name);
+	if (!text) throw new Error(`Rüstung ${name} ohne Text`);
+	const zusatz = wert(staerke) ? [{ titel: `${staerke}:`, text: ruestungTexte.get('Schwere Rüstung')[0] }] : [];
+	ausruestung.push(ohneLeere({ name, art: 'Rüstung', gruppe, kosten, gewicht, rk, staerke: wert(staerke), heimlichkeit: wert(heimlichkeit), text: [...(kategorie[gruppe] ?? []), ...zusatz, ...text] }));
+}
+
+/** Im PDF nur eingerückt: der erste Eintrag, der nicht mehr zur Gruppe gehört */
+const GRUPPENENDE = new Set(['Behälter (Armbrustbolzen)', 'Eimer', 'Heiltrank', 'Öl (Flasche)', 'Kräuterkundeausrüstung', 'Navigationswerkzeuge']);
+/** Stehen in der Tabelle beim Handwerkszeug, haben aber einen eigenen Text und gehören laut englischer Fassung nicht dazu */
+const OHNE_GRUPPE = new Set(['Fälscherausrüstung', 'Verkleidungsausrüstung']);
+const nurBuchstaben = (s) => s.toLowerCase().replace(/[^a-zäöüß]/g, '');
+function gegenstaende(art, orte, texte) {
+	const benutzt = new Set();
+	gruppe = undefined;
+	for (const z of tabellenzeilen(orte)) {
+		if (z.gruppe) { gruppe = z.gruppe; continue; }
+		const [name, kosten, gewicht] = z.zellen;
+		if (kosten === '*') continue; // Fahrzeuge, siehe eigener Abschnitt im SRD
+		if (GRUPPENENDE.has(name)) gruppe = undefined;
+		const treffer = [...texte.keys()].filter((t) => t === gruppe || nurBuchstaben(name).startsWith(nurBuchstaben(t))).sort((a, b) => b.length - a.length)[0];
+		if (treffer) benutzt.add(treffer);
+		ausruestung.push(ohneLeere({ name, art, gruppe: OHNE_GRUPPE.has(name) ? undefined : gruppe, kosten, gewicht: wert(gewicht), text: texte.get(treffer) ?? [] }));
+	}
+	const uebrig = [...texte.keys()].filter((t) => !benutzt.has(t));
+	if (uebrig.length) console.warn(`${art}: Text ohne Zeile in der Tabelle: ${uebrig.join(', ')}`);
+}
+gegenstaende('Ausrüstung', [[73, 140, 1050, 0, 460], [73, 115, 1050, 460]], absaetze(['Abenteurerausrüstung', '16'], ['Abenteurerausrüstung', TITEL]));
+gegenstaende('Werkzeug', [[74, 590, 1050, 460], [75, 115, 310, 0, 460]], absaetze(['Werkzeuge', '16'], ['Reittiere und Fahrzeuge', '16']));
+for (const [titel, text] of absaetze(['Ausrüstungspakete', '4'], ['Werkzeuge', '16'], true)) {
+	const [, name, kosten] = titel.match(/^(.+) \((.+)\)$/);
+	ausruestung.push({ name, art: 'Paket', kosten, text });
+}
+
+for (const [datei, liste] of Object.entries({ zauber, zustaende, ausruestung, eigenschaften })) {
 	writeFileSync(new URL(`${datei}.json`, ZIEL), `[\n${liste.map((e) => JSON.stringify(e)).join(',\n')}\n]\n`);
 	console.log(`${datei}: ${liste.length}`);
 }

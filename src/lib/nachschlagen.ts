@@ -16,14 +16,39 @@ export type ZauberText = {
 	text: Block[];
 };
 export type ZustandText = { name: string; text: Block[] };
-export type Werk = { zauber: ZauberText[]; zustaende: ZustandText[] };
+export type Gegenstand = {
+	name: string;
+	art: 'Waffe' | 'Rüstung' | 'Ausrüstung' | 'Werkzeug' | 'Paket';
+	gruppe?: string;
+	kosten: string;
+	gewicht?: string;
+	schaden?: string;
+	/** Mit Zusatz, wie „Vielseitig (1W8)“ */
+	eigenschaften?: string[];
+	rk?: string;
+	staerke?: string;
+	heimlichkeit?: string;
+	text: Block[];
+};
+export type Eigenschaft = { name: string; text: Block[] };
+export type Werk = { zauber: ZauberText[]; zustaende: ZustandText[]; ausruestung: Gegenstand[]; eigenschaften: Eigenschaft[] };
 
 let werk: Promise<Werk> | undefined;
 
 /** Erst bei Bedarf laden. Offline liegt die Datei beim Service Worker. */
 export function ladeWerk(): Promise<Werk> {
-	werk ??= Promise.all([import('./srd/zauber.json'), import('./srd/zustaende.json')]).then(
-		([z, s]) => ({ zauber: z.default as ZauberText[], zustaende: s.default as ZustandText[] }),
+	werk ??= Promise.all([
+		import('./srd/zauber.json'),
+		import('./srd/zustaende.json'),
+		import('./srd/ausruestung.json'),
+		import('./srd/eigenschaften.json')
+	]).then(
+		([z, s, a, e]) => ({
+			zauber: z.default as ZauberText[],
+			zustaende: s.default as ZustandText[],
+			ausruestung: a.default as Gegenstand[],
+			eigenschaften: e.default as Eigenschaft[]
+		}),
 		(fehler) => {
 			werk = undefined;
 			throw fehler;
@@ -70,6 +95,55 @@ export function findeZustand(werk: Werk, name: string): ZustandText | undefined 
 	// Im Spielstand steht „Erschöpfung 2“
 	return werk.zustaende.find((z) => schluessel(z.name) === s || (s.startsWith('erschopf') && schluessel(z.name) === 'erschopfung'));
 }
+
+/** Geläufige Bezeichnungen, die im SRD anders heißen */
+const ANDERE_GEGENSTAENDE: Record<string, string> = {
+	Handarmbrust: 'Armbrust (Handarmbrust)',
+	'Leichte Armbrust': 'Armbrust (leicht)',
+	'Schwere Armbrust': 'Armbrust (schwer)',
+	'Gepolsterte Rüstung': 'Gepolstert',
+	Lederrüstung: 'Leder',
+	'Beschlagene Lederrüstung': 'Beschlagenes Leder',
+	Fellrüstung: 'Fell',
+	'Feine Kleidung': 'Kleidung, fein',
+	'Gewöhnliche Kleidung': 'Kleidung, gewöhnlich',
+	Reisekleidung: 'Kleidung, für Reise',
+	Kostüm: 'Kleidung, Kostüm',
+	Diebeswerkzeuge: 'Diebeswerkzeug',
+	Verkleidungsset: 'Verkleidungsausrüstung',
+	Seidenseil: 'Seil, Seide (15 Meter)',
+	Hanfseil: 'Seil (Hanf, 15 Meter)'
+};
+const andereGegenstaende = new Map(Object.entries(ANDERE_GEGENSTAENDE).map(([von, nach]) => [schluessel(von), nach]));
+/** Mit dem Zusatz in Klammern, denn nur er unterscheidet die Armbrüste */
+const ganz = (name: string) => schluessel(name.replace(/[()]/g, ' '));
+
+/**
+ * Gegenstand zu einem Namen aus dem Bogen. „Dolch (vergiftet)“ und „Kraller (Dolch)“ finden den Dolch.
+ * Passt ein Name auf mehrere Einträge, gibt es keinen Treffer.
+ */
+export function findeGegenstand(werk: Werk, name: string, arten?: Gegenstand['art'][]): Gegenstand | undefined {
+	const liste = werk.ausruestung.filter((g) => !arten || arten.includes(g.art));
+	const suche = (n: string) => {
+		const nach = andereGegenstaende.get(schluessel(n)) ?? n;
+		const genau = liste.find((g) => ganz(g.name) === ganz(nach));
+		if (genau || !schluessel(nach)) return genau;
+		const ohneZusatz = liste.filter((g) => schluessel(g.name) === schluessel(nach));
+		return ohneZusatz.length === 1 ? ohneZusatz[0] : undefined;
+	};
+	for (const n of [name, name.replace(/\([^)]*\)/g, ''), ...[...name.matchAll(/\(([^)]*)\)/g)].map((m) => m[1])]) {
+		const treffer = n.trim() && suche(n);
+		if (treffer) return treffer;
+	}
+	return undefined;
+}
+
+export const eigenschaftZu = (werk: Werk, name: string) => werk.eigenschaften.find((e) => e.name === name.replace(/ \(.*$/, ''));
+
+export const sucheGegenstaende = (werk: Werk, suche: string, art?: string): Gegenstand[] => {
+	const s = schluessel(suche);
+	return werk.ausruestung.filter((g) => (!art || g.art === art) && (ganz(g.name).includes(s) || schluessel(g.gruppe ?? '').includes(s)));
+};
 
 export type Filter = { suche?: string; klasse?: string; grad?: number };
 

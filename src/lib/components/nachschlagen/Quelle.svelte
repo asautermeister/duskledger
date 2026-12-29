@@ -5,7 +5,7 @@
 	verfügbar ist. Das SRD 5.1 ist lizenziert gemäß der Lizenz Creative Commons Namensnennung 4.0 International, die unter
 	<a href="https://creativecommons.org/licenses/by/4.0/legalcode.de" rel="noreferrer">https://creativecommons.org/licenses/by/4.0/legalcode.de</a> verfügbar ist.
 </p>
-<p class="leise">Für diese App sind die Texte ausgewählt, neu gegliedert und an zwei Stellen berichtigt.</p>
+<p class="leise">Für diese App sind die Texte ausgewählt, neu gegliedert und an einzelnen Stellen berichtigt.</p>
 
 <style>
 	p {
