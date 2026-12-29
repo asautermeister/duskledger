@@ -57,7 +57,7 @@ nicht würfelt.
   Zauberplätze, Trefferwürfel, Angriffe (aufklappen: Würfel, Schaden, Schaden bei 20, Zusatz erst nach dem
   Treffer), kurze und lange Rast. Verbrauchtes gibt „+“ zurück, dazu nimmt
   „Zurücknehmen“ Schritt für Schritt zurück, solange kein anderes Gerät den Spielstand geändert hat (fehlt im Entwurf).
-- **Zauber:** nach Grad, „Wirken“ zieht Platz oder Ressource ab und setzt Konzentration; höheren Platz wählbar
+- **Zauber:** nach Grad, „Wirken“ zieht Platz oder Ressource ab und setzt Konzentration; höheren Platz wählbar (aufklappen)
 - **Werte:** Attribute, Rettungswürfe, alle Fertigkeiten
 - **Notizen:** Datum, Text, Freigabe für den GM
 - **Mehr** (fehlt im Entwurf): Merkmale, Ausrüstung, Münzen, Geschichte, Persönlichkeit; Bearbeiten-Maske
