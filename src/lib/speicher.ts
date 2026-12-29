@@ -3,7 +3,7 @@ import type { Eintrag } from './abgleich.ts';
 import type { ROLLEN } from './rollen.ts';
 
 /** IndexedDB des Browsers. Einträge heißen „Konto/Charakter“, so bleiben Konten im selben Browser getrennt. */
-export type Konto = { id: number; name: string; rolle: keyof typeof ROLLEN };
+export type Konto = { id: number; name: string; rolle: keyof typeof ROLLEN; /** Der Server kann Fotos lesen */ foto?: boolean };
 
 const EINTRAEGE = 'eintraege';
 const ALLGEMEIN = 'allgemein';

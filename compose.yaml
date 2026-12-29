@@ -20,6 +20,8 @@ services:
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
       OIDC_LABEL: ${OIDC_LABEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      FOTO_MODELL: ${FOTO_MODELL:-}
     ports:
       # Nur auf diesem Rechner erreichbar, davor gehört ein Reverse Proxy mit HTTPS
       - "127.0.0.1:${HOST_PORT:-3001}:3000"
