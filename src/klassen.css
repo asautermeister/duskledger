@@ -1,0 +1,67 @@
+/*
+ * Farben je Klasse. Sie ersetzen Fläche (--violett) und Akzent (--gold), dazu kommt --klasse als reine Zierfarbe.
+ * Lila, Glut und Heilung behalten ihre Bedeutung und bleiben überall gleich.
+ * Sie gelten nur, solange ein Charakter offen ist: data-bogenklasse färbt die ganze Seite samt Kopf der App.
+ * Alle anderen Seiten, auch Charakterliste und GM-Übersicht, bleiben bei Violett und Gold.
+ * Welche Klasse gilt, entscheidet src/lib/klassen.ts; den Kontrast prüft tests/farben.test.ts.
+ */
+:root:has([data-bogenklasse='barbar']) {
+	--klasse: #c83e3b;
+	--violett: #461c1c;
+	--gold: #f08a4b;
+}
+:root:has([data-bogenklasse='barde']) {
+	--klasse: #c05a9f;
+	--violett: #3b1e35;
+	--gold: #f5c76b;
+}
+:root:has([data-bogenklasse='druide']) {
+	--klasse: #4e9a5b;
+	--violett: #1b311f;
+	--gold: #a3c585;
+}
+:root:has([data-bogenklasse='hexenmeister']) {
+	--klasse: #7209b7;
+	--violett: #3a0f59;
+	--gold: #4cc9f0;
+}
+:root:has([data-bogenklasse='kaempfer']) {
+	--klasse: #8c9bae;
+	--violett: #282d35;
+	--gold: #c79e73;
+}
+:root:has([data-bogenklasse='kleriker']) {
+	--klasse: #e5c158;
+	--violett: #332d19;
+	--gold: #e5c158;
+}
+:root:has([data-bogenklasse='magier']) {
+	--klasse: #3a86ff;
+	--violett: #182c4b;
+	--gold: #a9d6e5;
+}
+:root:has([data-bogenklasse='moench']) {
+	--klasse: #38a3a5;
+	--violett: #162f31;
+	--gold: #38a3a5;
+}
+:root:has([data-bogenklasse='paladin']) {
+	--klasse: #d4af37;
+	--violett: #2e2a1b;
+	--gold: #d4af37;
+}
+:root:has([data-bogenklasse='schurke']) {
+	--klasse: #5c677d;
+	--violett: #252933;
+	--gold: #e062cc;
+}
+:root:has([data-bogenklasse='waldlaeufer']) {
+	--klasse: #52796f;
+	--violett: #1e2c29;
+	--gold: #b08968;
+}
+:root:has([data-bogenklasse='zauberer']) {
+	--klasse: #d94846;
+	--violett: #3f1c23;
+	--gold: #c08cf5;
+}
