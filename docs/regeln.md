@@ -36,8 +36,8 @@ wie in `src/lib/werte.ts`.
 
 ## Quellen für das Nachschlagewerk
 - SRD 5.1 deutsch, CC-BY-4.0: https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_DE.pdf
-  - Übernommen: 319 Zauber, 15 Zustände, 191 Gegenstände und 11 Waffeneigenschaften in `src/lib/srd/`. Nicht von Hand ändern, sondern mit `scripts/srd-lesen.mjs`
-    neu erzeugen (Aufruf steht dort). Berichtigt sind einzelne Fehler im PDF, siehe `BERICHTIGT` und `OHNE_GRUPPE`
+  - Übernommen: 319 Zauber, 15 Zustände, 191 Gegenstände, 11 Waffeneigenschaften und das Kampfkapitel (65 Abschnitte) in `src/lib/srd/`. Nicht von Hand ändern, sondern mit `scripts/srd-lesen.mjs`
+    neu erzeugen (Aufruf steht dort). Berichtigt sind einzelne Fehler im PDF, siehe `BERICHTIGT`, `OHNE_GRUPPE` und `SATZFEHLER`
   - Die Namensnennung steht wörtlich so in `Quelle.svelte`, wie das SRD sie verlangt
 - Strukturierte Daten, 2014, keine deutsche Fassung: https://github.com/5e-bits/5e-database. Damit abgeglichen wurden
   Grad, Schule, Komponenten und Würfel der Zauber sowie alle Werte der Waffen und Rüstungen, außerdem stammt daraus nur die Zuordnung der englischen Zaubernamen

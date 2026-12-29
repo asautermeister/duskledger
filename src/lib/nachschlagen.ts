@@ -31,7 +31,15 @@ export type Gegenstand = {
 	text: Block[];
 };
 export type Eigenschaft = { name: string; text: Block[] };
-export type Werk = { zauber: ZauberText[]; zustaende: ZustandText[]; ausruestung: Gegenstand[]; eigenschaften: Eigenschaft[] };
+/** Kampfregel, `gruppe` ist der Abschnitt im SRD. Dessen Einleitung heißt wie der Abschnitt selbst. */
+export type Regel = { name: string; gruppe: string; text: Block[] };
+export type Werk = {
+	zauber: ZauberText[];
+	zustaende: ZustandText[];
+	ausruestung: Gegenstand[];
+	eigenschaften: Eigenschaft[];
+	kampfregeln: Regel[];
+};
 
 let werk: Promise<Werk> | undefined;
 
@@ -41,13 +49,15 @@ export function ladeWerk(): Promise<Werk> {
 		import('./srd/zauber.json'),
 		import('./srd/zustaende.json'),
 		import('./srd/ausruestung.json'),
-		import('./srd/eigenschaften.json')
+		import('./srd/eigenschaften.json'),
+		import('./srd/kampfregeln.json')
 	]).then(
-		([z, s, a, e]) => ({
+		([z, s, a, e, k]) => ({
 			zauber: z.default as ZauberText[],
 			zustaende: s.default as ZustandText[],
 			ausruestung: a.default as Gegenstand[],
-			eigenschaften: e.default as Eigenschaft[]
+			eigenschaften: e.default as Eigenschaft[],
+			kampfregeln: k.default as Regel[]
 		}),
 		(fehler) => {
 			werk = undefined;
@@ -144,6 +154,18 @@ export const sucheGegenstaende = (werk: Werk, suche: string, art?: string): Gege
 	const s = schluessel(suche);
 	return werk.ausruestung.filter((g) => (!art || g.art === art) && (ganz(g.name).includes(s) || schluessel(g.gruppe ?? '').includes(s)));
 };
+
+/** Findet auch Zwischentitel wie „Einem Haltegriff entkommen“. Zuerst der Anfang des Namens, dann der Name, dann der Rest. */
+export function sucheRegeln(werk: Werk, suche: string): Regel[] {
+	const s = schluessel(suche);
+	const rang = (r: Regel) => {
+		const n = schluessel(r.name);
+		if (n.startsWith(s)) return 0;
+		if (n.includes(s)) return 1;
+		return [r.gruppe, ...r.text.map((b) => (typeof b === 'object' && 'titel' in b ? b.titel : ''))].some((t) => schluessel(t).includes(s)) ? 2 : 3;
+	};
+	return werk.kampfregeln.filter((r) => rang(r) < 3).sort((a, b) => rang(a) - rang(b));
+}
 
 export type Filter = { suche?: string; klasse?: string; grad?: number };
 

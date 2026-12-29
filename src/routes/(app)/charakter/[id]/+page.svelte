@@ -6,6 +6,7 @@
 	import BogenKopf from '#lib/components/bogen/BogenKopf.svelte';
 	import Mehr from '#lib/components/bogen/Mehr.svelte';
 	import Notizen from '#lib/components/bogen/Notizen.svelte';
+	import Kampfregeln from '#lib/components/nachschlagen/Kampfregeln.svelte';
 	import Rasten from '#lib/components/bogen/Rasten.svelte';
 	import Reiter, { istReiter, type ReiterName } from '#lib/components/bogen/Reiter.svelte';
 	import Sichern from '#lib/components/bogen/Sichern.svelte';
@@ -50,6 +51,7 @@
 						<div>
 							<Angriffe {bogen} {c} />
 							<Rasten {bogen} {c} />
+							<Kampfregeln />
 						</div>
 					</div>
 				{:else if gezeigt === 'zauber'}
