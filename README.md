@@ -1,28 +1,110 @@
 # Duskledger
 
-Selbst gehosteter Charakterbogen für D&D 5e (Regeln von 2014): Trefferpunkte, Zauberplätze und Notizen am
-Spieltisch führen, auf Handy und iPad, auch offline.
+**Dein Charakterbogen für D&D 5e, auf deinem eigenen Server.** Trefferpunkte, Zauberplätze und Notizen am Spieltisch
+führen, auf Handy und iPad. Fällt das WLAN aus, geht es einfach weiter. Gewürfelt wird selbst: Die App sagt nur, was.
 
-> **Im Aufbau.** Bisher gibt es nur das Grundgerüst mit einer Startseite, noch keine Funktionen.
+![Der Bogen auf dem iPad, rechts daneben die Notizen](docs/bilder/ipad.webp)
 
-## Geplant für Version 1
-- Charakterbogen mit TP, Zauberplätzen, Ressourcen, Rasten und Konzentration. Gewürfelt wird selbst, die App
-  sagt nur, was
-- Import und Export als JSON
-- Notizen, einzeln für die Spielleitung freigebbar
-- Runden: GMs laden ihre Spieler per Link ein und sehen deren Bögen lesend
-- Betrieb ohne Verbindung mit späterem Abgleich
-- Ein Docker-Container mit SQLite
+> **English:** Self-hosted D&D 5e (2014 rules) character sheet for phone and iPad. Track hit points, spell slots,
+> resources and notes at the table, even offline. Import and export characters as JSON. It never rolls dice for you.
+> SvelteKit + SQLite, runs with Docker. Interface and documentation are in German.
 
-## Unterlagen
-- [Installation, Aktualisieren und Backup](docs/installation.md)
-- [Konzept](KONZEPT.md)
-- [Format `charakter-v1`](docs/charakter-format.md) mit [JSON-Schema](schema/charakter-v1.schema.json) und
-  [Beispiel](beispiele/mira.json)
-- [Regeln und Kontrollwerte](docs/regeln.md)
-- [Hinweise für Claude Code](CLAUDE.md)
+> **Im Aufbau.** Der Bogen ist benutzbar. Runden, in denen die Spielleitung die Bögen ihrer Spieler liest, und die
+> Anmeldung mit Pocket ID fehlen noch.
+
+## Am Spieltisch
+
+| Kampf | Zauber | Werte | Notizen |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/bilder/kampf.webp" alt="Trefferpunkte, Ressourcen und Trefferwürfel" width="200"> | <img src="docs/bilder/zauber.webp" alt="Zauber nach Grad mit Knopf zum Wirken" width="200"> | <img src="docs/bilder/werte.webp" alt="Attribute, Rettungswürfe und Fertigkeiten" width="200"> | <img src="docs/bilder/notizen.webp" alt="Leeres Notizblatt und ältere Notizen" width="200"> |
+
+<sub>Alle Bilder zeigen einen erfundenen Charakter.</sub>
+
+## Was sie kann
+
+- **Kämpfen:** Schaden und Heilung eintippen, Ressourcen und Trefferwürfel abhaken, Zustände und Todesrettung,
+  kurze und lange Rast. Jeder Schritt lässt sich zurücknehmen.
+- **Zaubern:** „Wirken“ zieht den Platz ab und merkt sich die Konzentration, auch mit höherem Platz oder Paktplatz.
+- **Nachschlagen:** Übungsbonus, Rettungswürfe, Fertigkeiten und Zauber-SG rechnet die App aus.
+- **Mitschreiben:** Notizen speichern von selbst. Auf dem iPad stehen sie quer neben dem Bogen, mit großen Feldern
+  für den Stift.
+- **Offline spielen:** Änderungen bleiben auf dem Gerät und werden abgeglichen, sobald der Server wieder da ist.
+- **Mitnehmen:** lässt sich auf Handy und iPad als App auf den Home-Bildschirm legen.
+
+## Charakter aus dem Chat
+
+Du musst den Bogen nicht abtippen. Lass dir im Claude-Chat einen Charakter erstellen, mit der
+[Vorlage](docs/charakter-format.md#vorlage-für-den-chat) und dem [JSON-Schema](schema/charakter-v1.schema.json) im
+Anhang. Die Antwort fügst du unter *Import* ein.
+
+Nach einem Stufenaufstieg aktualisiert der Import den vorhandenen Charakter, die Notizen bleiben dabei erhalten.
+Zum Ausprobieren gibt es [Mira](beispiele/mira.json) und [Borin](beispiele/borin.json). Jeder Charakter lässt sich
+als Datei sichern.
+
+## Ausprobieren
+
+Ein Befehl genügt, Docker vorausgesetzt:
+
+```bash
+docker run --rm -it --init -p 127.0.0.1:3000:3000 -e ORIGIN=http://localhost:3000 ghcr.io/asautermeister/duskledger:main
+```
+
+<http://localhost:3000> öffnen und den Code aus dem Terminal eingeben. `Strg+C` beendet die App und **löscht alles
+wieder**.
+
+## Einrichten
+
+Du brauchst einen Rechner mit Docker und einen Webserver mit HTTPS davor, zum Beispiel Caddy. Ohne HTTPS
+funktioniert die App nicht offline.
+
+**1. Dateien holen**
+
+```bash
+git clone https://github.com/asautermeister/duskledger.git
+cd duskledger
+cp .env.example .env && chmod 600 .env
+```
+
+**2. `.env` ausfüllen**
+
+- `ORIGIN=https://duskledger.example.org`, die Adresse wie im Browser
+- `HOST_PORT=3001`, falls der Port schon belegt ist, einen anderen
+
+**3. Starten und den Code für die Einrichtung ablesen**
+
+```bash
+docker compose up -d
+```
+
+```bash
+docker compose logs app
+```
+
+Dann den Block aus [`Caddyfile.example`](deploy/Caddyfile.example) in dein Caddyfile übernehmen und die Adresse im
+Browser öffnen. Das erste Konto ist der Server-Admin. Er lädt GMs per Link ein.
+
+Ausführlich, mit Updates, Backup und Wiederherstellen: [Installation und Betrieb](docs/installation.md).
+
+## Datenschutz
+
+Charaktere, Notizen und Konten liegen nur auf deinem Server und auf den Geräten, mit denen du dich anmeldest.
+Abmelden löscht sie vom Gerät. Die App lädt keine Schriften, Skripte oder Tracker von außen.
+
+Andere Konten sehen deine Charaktere nicht, auch der Admin nicht. Wer Zugriff auf den Server selbst hat, könnte sie in
+der Datenbank und im Backup lesen.
+
+## Dokumentation
+
+| | |
+|---|---|
+| [Installation und Betrieb](docs/installation.md) | Einrichten, Updates, Backup, Admin-Passwort vergessen |
+| [Format `charakter-v1`](docs/charakter-format.md) | Aufbau der JSON-Datei, Vorlage für den Chat |
+| [Regeln und Kontrollwerte](docs/regeln.md) | was die App berechnet, Quellen und Lizenzen |
+| [Konzept](KONZEPT.md) | Entscheidungen, Datenmodell, Abgleich, Etappen |
+| [Hinweise für Claude Code](CLAUDE.md) | Vorgaben und Arbeitsweise |
 
 ## Entwickeln
+
 Braucht Node 24 oder neuer.
 
 ```bash
@@ -30,8 +112,9 @@ npm install
 npm run dev
 ```
 
-Prüfen: `npm run schutz`, `npm run check`, `npm test`, `npm run build`.
+Vor einem Pull Request: `npm run schutz`, `npm run check`, `npm test` und `npm run build`.
 
 ## Lizenz
-[Apache 2.0](LICENSE). Inoffizielles Fanprojekt, nicht mit Wizards of the Coast verbunden. Das Repo enthält keine
-Texte aus Regelbüchern. Die Schriften Cinzel und Fira Sans stehen unter der SIL Open Font License 1.1.
+
+[Apache License 2.0](LICENSE). Inoffizielles Fanprojekt, nicht mit Wizards of the Coast verbunden. Das Repo enthält
+keine Texte aus Regelbüchern. Die Schriften Cinzel und Fira Sans stehen unter der SIL Open Font License 1.1.
