@@ -14,6 +14,9 @@ export type Konto = {
 	angelegt_am: number;
 };
 
+/** Runden anlegen und dafür einladen. Wer eine Runde schon leitet, behält sie auch ohne dieses Recht. */
+export const darfLeiten = (konto: { rolle: Rolle } | null | undefined) => konto?.rolle === 'admin' || konto?.rolle === 'gm';
+
 /** Fehler, dessen Text der Nutzer sehen darf */
 export class Abgelehnt extends Error {}
 
@@ -78,7 +81,14 @@ function holeAnderes(id: number): Konto {
 
 export function setzeRolle(id: number, rolle: 'gm' | 'spieler') {
 	holeAnderes(id);
-	db().prepare('UPDATE persons SET rolle = ? WHERE id = ?').run(rolle, id);
+	db().transaction(() => {
+		db().prepare('UPDATE persons SET rolle = ? WHERE id = ?').run(rolle, id);
+		if (rolle === 'spieler') {
+			db()
+				.prepare(`UPDATE invites SET widerrufen_am = ? WHERE art = 'runde' AND ersteller_id = ? AND benutzt_am IS NULL AND widerrufen_am IS NULL`)
+				.run(Date.now(), id);
+		}
+	})();
 }
 
 /** Sperren wirkt sofort auf allen Geräten und macht offene Links von und für dieses Konto ungültig */

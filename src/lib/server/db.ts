@@ -41,6 +41,26 @@ const migrationen: string[] = [
 		rev INTEGER NOT NULL
 	);
 	CREATE INDEX charaktere_besitzer ON charaktere(besitzer_id);
+	`,
+	// 3: Runden. Der GM steht in runden, nicht unter den Mitgliedern
+	`
+	CREATE TABLE runden (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		name TEXT NOT NULL,
+		gm_id INTEGER NOT NULL REFERENCES persons(id),
+		angelegt_am INTEGER NOT NULL
+	);
+	CREATE INDEX runden_gm ON runden(gm_id);
+	CREATE TABLE runde_mitglieder (
+		runde_id INTEGER NOT NULL REFERENCES runden(id) ON DELETE CASCADE,
+		person_id INTEGER NOT NULL REFERENCES persons(id),
+		PRIMARY KEY (runde_id, person_id)
+	) WITHOUT ROWID;
+	CREATE INDEX runde_mitglieder_person ON runde_mitglieder(person_id);
+	ALTER TABLE charaktere ADD COLUMN runde_id INTEGER REFERENCES runden(id) ON DELETE SET NULL;
+	CREATE INDEX charaktere_runde ON charaktere(runde_id);
+	ALTER TABLE invites ADD COLUMN runde_id INTEGER REFERENCES runden(id) ON DELETE CASCADE; -- nur bei runde
+	CREATE INDEX invites_runde ON invites(runde_id);
 	`
 ];
 

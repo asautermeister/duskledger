@@ -4,7 +4,7 @@
 	import { klassenText } from '#lib/import.ts';
 	import { berechne, mitVorzeichen } from '#lib/werte.ts';
 
-	let { c, sichern }: { c: Charakter; sichern: () => void } = $props();
+	let { c, sichern }: { c: Charakter; sichern?: () => void } = $props();
 
 	let werte = $derived.by((): { kurz: string; lang: string; wert: string | number }[] => {
 		const w = berechne(c);
@@ -24,11 +24,13 @@
 			<h1>{c.name}</h1>
 			<p class="leise">{klassenText(c)}{#if c.klassen.length === 1 && c.klassen[0].unterklasse}, {c.klassen[0].unterklasse}{/if}</p>
 		</div>
-		<button aria-label="Laden und sichern" title="Laden und sichern" onclick={sichern}>
-			<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-				<path d="M8 4v14M4 8l4-4 4 4M16 20V6M12 16l4 4 4-4" />
-			</svg>
-		</button>
+		{#if sichern}
+			<button aria-label="Laden und sichern" title="Laden und sichern" onclick={sichern}>
+				<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M8 4v14M4 8l4-4 4 4M16 20V6M12 16l4 4 4-4" />
+				</svg>
+			</button>
+		{/if}
 	</div>
 	<dl>
 		{#each werte as w (w.kurz)}

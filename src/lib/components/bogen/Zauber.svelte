@@ -4,7 +4,8 @@
 	import { leseStand, leseVorrat, wirke, wirkweisen, type Wirkweise, type Zauber } from '#lib/spielstand.ts';
 	import { berechne, mitVorzeichen } from '#lib/werte.ts';
 
-	let { bogen, c }: { bogen: Bogen; c: Charakter } = $props();
+	/** Ohne `bogen` nur zum Lesen */
+	let { bogen, c }: { bogen?: Bogen; c: Charakter } = $props();
 
 	let w = $derived(berechne(c));
 	let wach = $derived(leseStand(c).tp > 0);
@@ -40,7 +41,7 @@
 		const art = womit(z, m);
 		return art === 'Wirken' ? `${z.name} gewirkt` : `${z.name} gewirkt, ${art[0].toLowerCase()}${art.slice(1)}`;
 	};
-	const los = (z: Zauber, m: Wirkweise) => bogen.tue(text(z, m), (c) => wirke(c, z, m), true);
+	const los = (z: Zauber, m: Wirkweise) => bogen?.tue(text(z, m), (c) => wirke(c, z, m), true);
 </script>
 
 {#if gruppen.length}
@@ -75,7 +76,7 @@
 								{@render zeile('Dauer', z.konzentration ? 'Konzentration' : undefined)}
 								{@render zeile('Quelle', z.quelle)}
 							</dl>
-							{#if weisen.length > 1}
+							{#if bogen && weisen.length > 1}
 								<div class="knoepfe">
 									{#each weisen.slice(1) as m (JSON.stringify(m))}
 										<button disabled={!wach} aria-label="{z.name}: {womit(z, m)}" onclick={() => los(z, m)}>{womit(z, m)}</button>
@@ -83,14 +84,16 @@
 								</div>
 							{/if}
 						</details>
-						<button
-							class="wirken"
-							disabled={!wach || !weisen.length}
-							aria-label="{z.name}: {weisen.length ? womit(z, weisen[0]) : 'nichts mehr übrig'}"
-							onclick={() => los(z, weisen[0])}
-						>
-							{weisen.length ? womit(z, weisen[0]) : 'Leer'}
-						</button>
+						{#if bogen}
+							<button
+								class="wirken"
+								disabled={!wach || !weisen.length}
+								aria-label="{z.name}: {weisen.length ? womit(z, weisen[0]) : 'nichts mehr übrig'}"
+								onclick={() => los(z, weisen[0])}
+							>
+								{weisen.length ? womit(z, weisen[0]) : 'Leer'}
+							</button>
+						{/if}
 					</div>
 				{/each}
 			</section>

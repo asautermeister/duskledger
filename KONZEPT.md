@@ -15,13 +15,15 @@ ist, und mitschreiben. Muss auch funktionieren, wenn das WLAN ausfällt.
   Admin sein, in einer Runde spielen und eine andere leiten.
 - Einladungslink gehört zur Runde: einmalig, 7 Tage, widerrufbar, in der Datenbank nur als Hash. Ohne Konto
   legt man eins an, mit Konto tritt man nur bei.
-- Der Charakter gehört dem Spieler. Verlässt er die Runde, sieht der GM ihn nicht mehr.
+- Stuft der Admin einen GM zurück, behält der seine Runden, kann aber niemanden mehr einladen. Offene Links verfallen.
+- Der Charakter gehört dem Spieler. Er stellt ihn selbst in eine Runde, immer nur in eine. Verlässt er die Runde, sieht
+  der GM ihn nicht mehr.
 - Passwörter setzt nur der Admin zurück (Link, 2 Tage), sonst könnten GMs Konten übernehmen.
 - Der Admin sieht fremde Charaktere in der App nicht. Über Datenbank und Backup wäre es technisch möglich;
   die App soll das offen sagen.
 - Mitspieler sehen voneinander nur Name, Volk und Klasse.
 
-**Was der GM sieht:** Werte, TP, Zauber, Merkmale, Ausrüstung. Notizen und Hintergrundgeschichte nur, wenn der
+**Was der GM sieht:** Werte, TP, Zauber, Merkmale, Ausrüstung, Persönlichkeit und Aussehen. Notizen und Hintergrundgeschichte nur, wenn der
 Spieler sie freigibt (`fuerGm`). Der Server filtert das, nicht der Browser.
 
 Ersteinrichtung: Einmal-Code im Container-Log, damit sich kein Fremder zuerst als Admin anlegt.
@@ -64,7 +66,9 @@ nicht würfelt.
 - **Bearbeiten:** eine Maske für alle Felder, auch zum Neuanlegen. Geprüft wird beim Speichern. Übernommen wird nur, was in
   der Maske geändert wurde, der Spielstand von anderen Geräten bleibt. Zustände setzt man in der Kampfansicht
 - **iPad quer:** links der Bogen, rechts dauerhaft die Notizen (ab 64rem Breite, der Reiter entfällt dann)
-- **GM:** Übersicht der Runde mit TP und Konzentration, Bogen nur lesend
+- **Runden** (`/runden`): GMs legen an, laden ein, entfernen Spieler. Spieler stellen Charaktere hinein und gehen wieder
+- **GM:** Übersicht der Runde mit TP, Konzentration und Zuständen, Bogen nur lesend. Beides fragt alle 10 Sekunden nach und
+  zeigt ohne Verbindung den letzten Stand mit Uhrzeit
 
 ### Handschrift
 - Text: iPadOS „Kritzeln“ wandelt Handschrift in jedem normalen Textfeld um, Deutsch seit 14.5. Dafür normale,
@@ -78,7 +82,7 @@ Als Web-App auf dem Home-Bildschirm (Manifest, Service Worker).
 
 ### Datenmodell (Vorschlag)
 - `persons` – Name, Rolle (`admin`, `gm`, `spieler`), Passwort-Hash (scrypt), gesperrt, Sitzungsversion, später `oidc_sub`
-- `invites` – Hash, Art (`gm`, `reset`, später `runde`), Person, Ersteller, Ablauf, benutzt, widerrufen, später Runde
+- `invites` – Hash, Art (`gm`, `reset`, `runde`), Person, Ersteller, Ablauf, benutzt, widerrufen, Runde
 - `runden` – Name, `gm_id`; `runde_mitglieder` – Runde, Person
 - `charaktere` – UUID, Besitzer, Runde (oder leer), Dokument als JSON (leer = gelöscht), `rev`
 - `settings`
@@ -107,7 +111,7 @@ Der Charakter ist **ein JSON-Dokument** im Format `charakter-v1`, samt Spielstan
 - Eine neue Programmversion wartet, bis man sie über einen Hinweis übernimmt.
 
 ### Schnittstelle
-Nur für die eigenen Charaktere, jede Anfrage nennt im Kopf `Duskledger-Konto` das Konto, dem die Daten auf dem Gerät
+Für die eigenen Charaktere und für den GM zum Mitlesen. Jede Anfrage nennt im Kopf `Duskledger-Konto` das Konto, dem die Daten auf dem Gerät
 gehören. Passt es nicht zur Anmeldung, kommt 401 und das Gerät arbeitet offline weiter.
 
 | Anfrage | Antwort |
@@ -116,6 +120,8 @@ gehören. Passt es nicht zur Anmeldung, kommt 401 und das Gerät arbeitet offlin
 | `GET /api/charaktere` | Liste aus `id` und `rev`, auch gelöschte |
 | `GET /api/charaktere/<id>` | `dokument` (null = gelöscht) und `rev`; 404, wenn unbekannt oder fremd |
 | `PUT /api/charaktere/<id>` mit `rev` und `dokument` | 200 mit neuer `rev`; 409 mit dem Stand des Servers; 400 mit `fehler`; 413 über 2 MB |
+| `GET /api/runden/<id>` | nur für den GM: `spieler` (Anzahl) und `charaktere` als Kurzfassung; sonst 404 |
+| `GET /api/runden/<id>/<charakter>?rev=` | nur für den GM: `dokument` ohne Privates, `rev`, `spieler`; 204, wenn `rev` noch stimmt; sonst 404 |
 
 Neu anlegen heißt `rev` 0, löschen heißt `dokument` null. Der Server braucht `BODY_SIZE_LIMIT=2M`, sonst lehnt er
 schon ab 512 KB ab.

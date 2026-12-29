@@ -4,13 +4,14 @@
 	import { leseVorrat, verbrauche } from '#lib/spielstand.ts';
 	import { kritisch, mitVorzeichen } from '#lib/werte.ts';
 
-	let { bogen, c }: { bogen: Bogen; c: Charakter } = $props();
+	/** Ohne `bogen` nur zum Lesen */
+	let { bogen, c }: { bogen?: Bogen; c: Charakter } = $props();
 
 	let zusatz = $derived(
 		(c.trefferZusatz ?? []).map((z) => ({ ...z, frei: z.kostet === undefined ? null : leseVorrat(c, { art: 'ressource', name: z.kostet }).frei }))
 	);
 
-	const setzeEin = (zusatz: string, name: string) => bogen.tue(`${zusatz} eingesetzt`, (c) => verbrauche(c, { art: 'ressource', name }));
+	const setzeEin = (zusatz: string, name: string) => bogen?.tue(`${zusatz} eingesetzt`, (c) => verbrauche(c, { art: 'ressource', name }));
 </script>
 
 {#if c.angriffe?.length}
@@ -37,7 +38,7 @@
 								<strong>{z.name}:</strong> {z.schaden} {z.art ?? ''}, kritisch {kritisch(z.schaden)}
 								{#if z.notiz}<small>{z.notiz}</small>{/if}
 							</p>
-							{#if z.kostet !== undefined}
+							{#if bogen && z.kostet !== undefined}
 								<button disabled={!z.frei} aria-label="{z.name} einsetzen, noch {z.frei} {z.kostet}" onclick={() => setzeEin(z.name, z.kostet!)}>
 									Einsetzen ({z.frei})
 								</button>

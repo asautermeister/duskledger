@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Charakter } from '#lib/charakter.ts';
 
-	let { c, groesse = 56, rund = false }: { c: Charakter; groesse?: number; rund?: boolean } = $props();
+	let { c, groesse = 56, rund = false }: { c: Pick<Charakter, 'name' | 'portrait'>; groesse?: number; rund?: boolean } = $props();
 </script>
 
 {#if c.portrait}

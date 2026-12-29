@@ -4,7 +4,8 @@
 	import { gibZurueck, leseVorrat, verbrauche, type Vorrat } from '#lib/spielstand.ts';
 	import { mitVorzeichen, modifikator } from '#lib/werte.ts';
 
-	let { bogen, c }: { bogen: Bogen; c: Charakter } = $props();
+	/** Ohne `bogen` nur zum Lesen */
+	let { bogen, c }: { bogen?: Bogen; c: Charakter } = $props();
 
 	/** Mehr Punkte passen auf dem Handy nicht in eine Zeile, dann steht dort nur die Zahl */
 	const MAX_PUNKTE = 6;
@@ -25,7 +26,7 @@
 	});
 </script>
 
-<ul>
+<ul class={{ lesend: !bogen }}>
 	<!-- Namen können doppelt vorkommen, deshalb nach Stelle -->
 	{#each zeilen as z, i (i)}
 		<li>
@@ -38,8 +39,10 @@
 					<strong>{z.frei}</strong> / {z.max}
 				{/if}
 			</span>
-			<button disabled={z.frei === 0} aria-label="{z.name}: eins verbrauchen" onclick={() => bogen.tue(`${z.name}: eins verbraucht`, (c) => verbrauche(c, z.v))}>−</button>
-			<button disabled={z.verbraucht === 0} aria-label="{z.name}: eins zurückgeben" onclick={() => bogen.tue(`${z.name}: eins zurückgegeben`, (c) => gibZurueck(c, z.v))}>+</button>
+			{#if bogen}
+				<button disabled={z.frei === 0} aria-label="{z.name}: eins verbrauchen" onclick={() => bogen?.tue(`${z.name}: eins verbraucht`, (c) => verbrauche(c, z.v))}>−</button>
+				<button disabled={z.verbraucht === 0} aria-label="{z.name}: eins zurückgeben" onclick={() => bogen?.tue(`${z.name}: eins zurückgegeben`, (c) => gibZurueck(c, z.v))}>+</button>
+			{/if}
 		</li>
 	{/each}
 </ul>
@@ -58,6 +61,10 @@
 		gap: 0.4rem;
 		padding-block: 2px;
 		border-bottom: 1px solid var(--violett);
+	}
+	.lesend li {
+		grid-template-columns: 1fr auto;
+		min-height: 44px;
 	}
 	.name {
 		min-width: 0;

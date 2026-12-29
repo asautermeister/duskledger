@@ -3,8 +3,8 @@
 Selbst gehostete Charakter-App für D&D 5e (Regeln von 2014), genutzt am Spieltisch auf Handy und iPad.
 Schwesterprojekt der Rezeptkiste (https://github.com/asautermeister/rezeptkiste).
 
-**Stand: Format, Regelrechnung, Konten, Import/Export, Offline-Betrieb und der Bogen (Kampf, Zauber, Werte, Notizen, Mehr) samt Bearbeiten stehen.
-Es fehlen Runden und Pocket ID.**
+**Stand: Format, Regelrechnung, Konten, Import/Export, Offline-Betrieb und der Bogen (Kampf, Zauber, Werte, Notizen, Mehr) samt Bearbeiten und Runden mit
+GM-Ansicht stehen. Es fehlt Pocket ID.**
 
 ## Zuerst lesen
 1. `KONZEPT.md` – Funktionen, Rollen, Datenmodell, Offline-Abgleich, Etappen, offene Punkte
@@ -30,6 +30,8 @@ Alles andere in KONZEPT.md sind Vorschläge von Claude, die der Nutzer gesehen, 
 - Seiten unter `src/routes/(app)` laufen ohne Server (kein `+page.server.ts`, kein `+layout.server.ts`), Charaktere
   dort nur über `src/lib/geraet.svelte.ts` lesen und ändern. Neue Adressen auch in `src/service-worker/index.ts` eintragen.
 - Im Bogen den Spielstand nur über `Bogen.tue` (`src/lib/bogen.svelte.ts`) ändern, damit sich jeder Schritt zurücknehmen lässt.
+- Die Teile des Bogens (`src/lib/components/bogen/`) zeigen ohne `bogen` keine Knöpfe, so liest der GM mit. Was er sehen darf,
+  entscheidet `sichtFuerGm` (`src/lib/runde.ts`) auf dem Server. Neue private Felder dort herausnehmen.
 - Layout im Bogen über Container-Abfragen (`@container bogen`), weil auf dem iPad quer rechts die Notizen stehen.
 - Keine externen Ressourcen (Schriften, CDN); strenge CSP. Schriften kommen über @fontsource.
 - Regelrechnung, Rasten, Import und Abgleich als reine Funktionen in `src/lib/` mit Tests (`npm test`).
