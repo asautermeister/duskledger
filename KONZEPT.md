@@ -71,6 +71,7 @@ nicht würfelt.
 - **Notizen:** Text, Titel, Datum, Freigabe für den GM. Oben steht immer ein leeres Blatt, gespeichert wird beim Schreiben
 - **Mehr** (fehlt im Entwurf): Merkmale, Ausrüstung, Münzen, Geschichte, Persönlichkeit
 - **Nachschlagen** (`/nachschlagen`): Zauber, Zustände, Kampfregeln, Klassen und Ausrüstung aus dem SRD 5.1, mit Suche, Bereich, Klasse und Grad.
+  „Nächste Stufe ansehen“ unter „Mehr“ zeigt je Klasse, was beim Aufstieg dazukommt. Eingetragen wird es von Hand.
   Im Bogen öffnet „Regeltext“ den Zauber oder die Waffe, ein Tipp auf Zustand, Klassenmerkmal oder Gegenstand dessen Regeln, sofern es sie im SRD gibt. „Kampfregeln“ in der Kampfansicht zeigt Aktionen, Deckung, Ringen und den Rest des Kapitels. Alles auch offline
 - **Bearbeiten:** eine Maske für alle Felder, auch zum Neuanlegen. Geprüft wird beim Speichern. Übernommen wird nur, was in
   der Maske geändert wurde, der Spielstand von anderen Geräten bleibt. Zustände setzt man in der Kampfansicht
