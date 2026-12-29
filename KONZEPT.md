@@ -70,8 +70,8 @@ nicht würfelt.
 - **Werte:** Attribute, Rettungswürfe, alle Fertigkeiten
 - **Notizen:** Text, Titel, Datum, Freigabe für den GM. Oben steht immer ein leeres Blatt, gespeichert wird beim Schreiben
 - **Mehr** (fehlt im Entwurf): Merkmale, Ausrüstung, Münzen, Geschichte, Persönlichkeit
-- **Nachschlagen** (`/nachschlagen`): Zauber und Zustände aus dem SRD 5.1, mit Suche, Klasse und Grad. Im Bogen öffnet
-  „Regeltext“ den Zauber und ein Tipp auf den Zustand dessen Regeln, sofern es sie im SRD gibt. Alles auch offline
+- **Nachschlagen** (`/nachschlagen`): Zauber, Zustände und Ausrüstung aus dem SRD 5.1, mit Suche, Bereich, Klasse und Grad.
+  Im Bogen öffnet „Regeltext“ den Zauber oder die Waffe, ein Tipp auf Zustand oder Gegenstand dessen Regeln, sofern es sie im SRD gibt. Alles auch offline
 - **Bearbeiten:** eine Maske für alle Felder, auch zum Neuanlegen. Geprüft wird beim Speichern. Übernommen wird nur, was in
   der Maske geändert wurde, der Spielstand von anderen Geräten bleibt. Zustände setzt man in der Kampfansicht
 - **iPad quer:** links der Bogen, rechts dauerhaft die Notizen (ab 64rem Breite, der Reiter entfällt dann)
@@ -157,7 +157,7 @@ schreibgeschütztem Dateisystem. Der Image-Workflow der Rezeptkiste läuft nur i
 ## Etappen
 1. **Version 1:** Konten, Rollen, Runden, Bogen mit Bearbeiten, Import/Export, Textnotizen mit Freigabe,
    Offline-Betrieb, Backup, Docker
-2. **Version 2:** Stiftseiten, Regel-Nachschlagewerk aus dem SRD (Zauber und Zustände stehen, weitere Bereiche offen)
+2. **Version 2:** Stiftseiten, Regel-Nachschlagewerk aus dem SRD (Zauber, Zustände und Ausrüstung stehen, weitere Bereiche offen)
 3. **Später:** Hilfe beim Stufenaufstieg, optional Würfeln, weitere Farbthemes zur Auswahl (Idee: schillerndes „Opal“)
 
 ## Offen

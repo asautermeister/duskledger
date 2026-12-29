@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Charakter } from '#lib/charakter.ts';
+	import GegenstandRegel from '#lib/components/nachschlagen/GegenstandRegel.svelte';
 
 	let { c }: { c: Charakter } = $props();
 
@@ -57,7 +58,7 @@
 			{#if muenzen}<p class="eintrag">Münzen: <strong>{muenzen}</strong></p>{/if}
 			{#each c.ausruestung ?? [] as a, i (i)}
 				<div class="eintrag">
-					<h3>{#if a.menge !== undefined && a.menge !== 1}{`${a.menge}× `}{/if}{a.name} {#if a.eingestimmt}<small class="eingestimmt">eingestimmt</small>{/if}</h3>
+					<h3>{#if a.menge !== undefined && a.menge !== 1}{`${a.menge}× `}{/if}<GegenstandRegel name={a.name}>{a.name}{#snippet sonst()}{a.name}{/snippet}</GegenstandRegel> {#if a.eingestimmt}<small class="eingestimmt">eingestimmt</small>{/if}</h3>
 					{#if a.notiz}<p>{a.notiz}</p>{/if}
 				</div>
 			{/each}

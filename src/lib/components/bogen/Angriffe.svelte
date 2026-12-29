@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Bogen } from '#lib/bogen.svelte.ts';
 	import type { Charakter } from '#lib/charakter.ts';
+	import GegenstandRegel from '#lib/components/nachschlagen/GegenstandRegel.svelte';
 	import { leseVorrat, verbrauche } from '#lib/spielstand.ts';
 	import { kritisch, mitVorzeichen } from '#lib/werte.ts';
 
@@ -30,6 +31,7 @@
 					{#if a.reichweite}<div><dt>Reichweite</dt><dd>{a.reichweite}</dd></div>{/if}
 				</dl>
 				{#if a.notiz}<p class="leise">{a.notiz}</p>{/if}
+				<div class="regel"><GegenstandRegel name={a.name} arten={['Waffe']}>Regeltext</GegenstandRegel></div>
 				{#if zusatz.length}
 					<h3>Erst nach dem Treffer</h3>
 					{#each zusatz as z, j (j)}
@@ -103,6 +105,9 @@
 	}
 	.wurf {
 		white-space: nowrap;
+	}
+	.regel:not(:empty) {
+		margin-top: 0.5rem;
 	}
 	dl,
 	dd {
