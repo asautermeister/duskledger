@@ -113,6 +113,19 @@ textarea {
 	font: inherit;
 	font-weight: 400;
 }
+/* Safari auf iPad und iPhone rechnet bei Datumsfeldern sonst den Innenabstand zur Breite dazu und zentriert den Wert */
+input[type='date'] {
+	appearance: none;
+	-webkit-appearance: none;
+	min-width: 0;
+	text-align: left;
+}
+input[type='date']::-webkit-date-and-time-value {
+	margin: 0;
+	/* Ohne Datum fiele das Feld zusammen */
+	min-height: 1.5em;
+	text-align: left;
+}
 input:disabled {
 	color: var(--gedaempft);
 }

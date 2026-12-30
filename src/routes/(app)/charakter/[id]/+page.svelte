@@ -130,7 +130,8 @@
 			height: calc(100dvh - 52px - env(safe-area-inset-top));
 			margin-top: -1.5rem;
 			padding: 1rem 0.25rem;
-			overflow-y: auto;
+			/* Nur nach unten: Ein zu breites Feld soll die Notizen nicht seitlich verschieben */
+			overflow: hidden auto;
 		}
 	}
 	@container bogen (min-width: 50rem) {
